@@ -17,6 +17,8 @@ Predicting breast cancer (PAM50) subtypes from gene expression (RNA-seq, TCGA).
 | `data/raw/` | `dataset.csv`, `outcome.csv` (local only, not in Git) |
 | `data/processed/` | cleaned data (local only) |
 | `notebooks/` | `01_cleaning`, `02_rq1_classification`, `03_rq2_without_pam50`, `04_rq3_clustering` |
+| `notebooks/BRCA_RNAseq_Stage4b_SVM.ipynb` | Stage 4b: linear vs. RBF SVM, tuned on the Stage 3 training split (test set reserved for Stage 6) |
+| `results/figures/svm/` | SVM figures (C curve, linear vs. RBF, feature selection, OOF confusion matrix, PCA 2D/3D) |
 | `src/` | shared helper functions |
 | `results/figures/` | figures for the presentation |
 | `presentation/` | slides (15 / 17 December) |
