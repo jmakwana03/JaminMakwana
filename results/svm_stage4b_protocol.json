@@ -1,0 +1,34 @@
+{
+  "stage": "Stage 4b: support vector machine",
+  "seed": 42,
+  "training_samples": 656,
+  "reserved_test_samples": 165,
+  "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "primary_metric": "macro-F1",
+  "baseline_cv_macro_f1": 0.1694,
+  "best_linear": {
+    "classifier__C": "0.0001",
+    "classifier__class_weight": "balanced"
+  },
+  "best_linear_cv_macro_f1": 0.8998,
+  "best_rbf": {
+    "classifier__C": "10.0",
+    "classifier__class_weight": "None"
+  },
+  "best_rbf_cv_macro_f1": 0.8488,
+  "paired_linear_minus_rbf_mean": 0.051,
+  "chosen_kernel": "linear",
+  "chosen_feature_configuration": "all_nonconstant",
+  "selection_cv_macro_f1": 0.8998,
+  "rq2_cv_with_pam50": 0.8998,
+  "rq2_cv_without_pam50": 0.8986,
+  "support_vectors": {
+    "Basal": 52,
+    "Her2": 49,
+    "LumA": 166,
+    "LumB": 119
+  },
+  "genes_used": 16155,
+  "held_out_test_evaluated": false,
+  "caution": "CV selection scores and OOF diagnostics are not independent test estimates."
+}
