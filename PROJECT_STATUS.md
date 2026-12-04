@@ -73,7 +73,7 @@ The detailed plan, with every notebook, figure, statistical test, the slide outl
 
 | Package | Content | Priority |
 |---|---|---|
-| WP0 | Shared helper module `src/project_utils.py` (same loading, CV, colours for everyone) | must |
+| WP0 | Shared helper module `src/project_utils.py` (same loading, CV, colours for everyone) | ✅ done, checked against Stages 1–4b (`python src/verify_setup.py --full`) |
 | Stage 5 | Decision tree + random forest (eager), OOB error, feature importances | must |
 | Stage 5b | kNN (lazy), dimensionality reduction, K plot | must |
 | Stage 5c | Lasso logistic regression: how many genes are needed? | should |

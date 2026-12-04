@@ -57,7 +57,26 @@ Then:
 3. Run **Stage 1** once. It creates `notebooks/cleaned_output/`.
 4. Run **Stage 3** once. It recreates the split. Because the seed is fixed (42), the file is identical to the one on GitHub, so `git status` shows no change. If it *does* show a change to `rq1_split_membership.csv`, **don't commit it** and tell the group.
 
+5. **Check that you're on the shared base.** From the repo root (`JaminMakwana/`) run:
+   ```bash
+   python src/verify_setup.py          # quick (~10 s)
+   python src/verify_setup.py --full   # also re-computes the Stage 4 / 4b CV scores (~1 min)
+   ```
+   Every line must say `OK`. If anything says `FAIL`, don't start modelling; tell the group.
+
 Now every later notebook (Stage 4, 4b, …) finds its inputs.
+
+### Shared helper module
+
+New notebooks (Stage 5 onward) don't copy the loading code. They start with:
+```python
+import sys; sys.path.append('..')
+from src.project_utils import *
+
+X_train, y_train = load_train()   # the 656 training tumours of the Stage 3 split
+CV = get_cv()                     # the same 5 folds as Stage 4 / 4b
+```
+What else is in it (`pam50_genes`, `base_steps`, `save_stage`, `SUBTYPE_COLORS`, …) is documented at the top of `src/project_utils.py`. `load_test()` exists too, but **only Stage 6 may call it**.
 
 > VS Code runs a notebook from the folder it is in (`notebooks/`). That's why the output folders appear inside `notebooks/`.
 
