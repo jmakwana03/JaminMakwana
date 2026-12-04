@@ -3,7 +3,8 @@
 Predicting breast cancer (PAM50) subtypes from gene expression (RNA-seq, TCGA).
 
 **New to the repo? Read [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md) first.**  
-**Where are we and what's next? See [`PROJECT_STATUS.md`](PROJECT_STATUS.md).**
+**Where are we and what's next? See [`PROJECT_STATUS.md`](PROJECT_STATUS.md).**  
+**Full plan (notebooks, slides, timeline): [`PROJECT_PLAN.md`](PROJECT_PLAN.md).**
 
 ## Research questions
 - **RQ1:** Can a machine-learning model predict the PAM50 subtype from gene expression?

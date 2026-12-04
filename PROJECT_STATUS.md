@@ -69,98 +69,18 @@ RQ3 ⬜ clustering (independent of the stages above, can run in parallel)
 
 ## 3. What's next
 
-### Stage 5 – Random forest (eager learner, ensemble)
+The detailed plan, with every notebook, figure, statistical test, the slide outline and the timeline, is in **[`PROJECT_PLAN.md`](PROJECT_PLAN.md)**. In short:
 
-**Why:** non-linear tree model. Tests whether interactions between genes add anything beyond the linear models. Also gives feature importances for interpretation.
-
-**Do:**
-- Copy the structure of `BRCA_RNAseq_Stage4b_SVM.ipynb`: load the split file, same `CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`, `scoring='f1_macro'`, only `X_train`.
-- Pipeline: imputer → variance filter → (optional `SelectKBest`) → `RandomForestClassifier`. **No scaling needed** for trees (but harmless).
-- Tune e.g. `n_estimators` (300–500), `max_depth` (None, 10, 20), `max_features` ('sqrt', 0.05), `min_samples_leaf` (1, 3), `class_weight` (None, 'balanced', 'balanced_subsample').
-- Then, with the best settings fixed, compare all genes vs. top 500 / 1000 / 2000 (ANOVA) inside the pipeline.
-- RQ2 check in CV: same model without the PAM50 genes.
-- Save to `stage5_output/`: fitted pipeline (`.joblib`), feature importances, protocol `.json`.
-- `random_state=42` everywhere.
-
-### Stage 5b – k-nearest neighbours (lazy learner)
-
-**Why:** we want to contrast **eager** and **lazy** learning (Week 6/7):
-
-| | Eager learner (LogReg, SVM, RF) | Lazy learner (kNN) |
+| Package | Content | Priority |
 |---|---|---|
-| Training | builds a model (coefficients, hyperplane, trees) | only **stores** the training data |
-| Prediction | applies the model → fast | compares each new tumour with **all** stored tumours → slower |
-| Model | compact | the data *is* the model |
+| WP0 | Shared helper module `src/project_utils.py` (same loading, CV, colours for everyone) | must |
+| Stage 5 | Decision tree + random forest (eager), OOB error, feature importances | must |
+| Stage 5b | kNN (lazy), dimensionality reduction, K plot | must |
+| Stage 5c | Lasso logistic regression: how many genes are needed? | should |
+| Stage 5d | CV comparison of all models incl. fit/predict times → **model freeze (Mon 7 Dec)** | must |
+| RQ3 | PCA, k-means, DBSCAN, silhouette, Davies-Bouldin, ARI, NMI, permutation test | must |
+| Stage 6 | Final test: H1, permutation test, ROC/PR curves, McNemar + Bonferroni, bootstrap CI for H2 | must |
+| Stage 7 | Odds ratios, top genes, LumA vs. LumB, unlabelled tumours | should |
+| Slides | 17 main slides + backup slides | must |
 
-**Do:**
-- Same structure, split, CV and metric as above.
-- Pipeline: imputer → variance filter → **scaler (mandatory: kNN is distance-based)** → dimensionality reduction → `KNeighborsClassifier`.
-- **Curse of dimensionality (Week 6):** in 16,155 dimensions all distances become similar, so kNN on all genes will probably be poor. Compare inside the pipeline: all genes vs. `SelectKBest` (500 / 1000 / 2000) vs. `PCA` (e.g. 20 / 50 / 100 components).
-- Tune `n_neighbors` (e.g. 3, 5, 7, 11, 15, 21), `weights` ('uniform', 'distance'), `metric` ('euclidean', 'manhattan').
-- kNN has **no `class_weight`**, so Her2 (8 %) may suffer. Check per-class F1 and mention it.
-- RQ2 check in CV, save to `stage5b_output/`.
-
-**Show the eager/lazy difference with numbers:** `cross_validate(...)` returns `fit_time` and `score_time` per fold. Put them in one table for all four models:
-
-| Model | Mean fit time | Mean predict time | CV macro-F1 |
-|---|---|---|---|
-| LogReg | … | … | … |
-| Linear SVM | … | … | … |
-| Random forest | … | … | … |
-| kNN | ≈ 0 (just stores) | … | … |
-
-Expectation: kNN has almost no fit time but the longest predict time. That's a nice slide.
-
-### Stage 6 – Final evaluation on the test set (only when Stages 4–5b are frozen)
-
-- Load each saved pipeline and predict the **165 test tumours, once**.
-- Per model: macro-F1, accuracy, per-class F1, confusion matrix.
-- **H1:** is logistic regression ≥ 0.80? **Permutation test** (shuffle labels, retrain, e.g. 100–1000 times) for "better than chance".
-- **Model comparison:** McNemar test on paired predictions (e.g. LogReg vs. SVM vs. RF vs. kNN).
-- **H2:** bootstrap 95 % CI of macro-F1(without PAM50) − macro-F1(with PAM50); supported if the whole interval is above −0.05.
-- Optional: classify the 253 unlabelled primary tumours and check whether the predicted subtype mix is plausible.
-
-### RQ3 – Clustering (can start now, in parallel)
-
-- Use all 821 labelled tumours, labels hidden; standardise → PCA → k-means (k = 4); justify k with elbow/silhouette.
-- Also DBSCAN (Week 11) as a comparison.
-- Compare clusters with the subtypes: **ARI**, cluster × subtype table; permutation test for ARI > 0.
-- Pilot result to compare with: ARI 0.39 (Basal forms its own cluster; LumA splits; Her2 mixes with LumB).
-
-### Interpretation and slides
-
-- Top genes (LogReg coefficients, RF importances): do ESR1, ERBB2, MKI67 & co. appear? Which genes separate LumA from LumB?
-- Limitations: one cohort; labels come from a gene formula (circularity → RQ2); small Her2 class; CV scores optimistic.
-- Slide structure: question & data → cleaning & split → models (CV) → eager vs. lazy → final test (H1) → RQ2 → RQ3 → limitations → conclusion.
-
----
-
-## 4. Checklist for every new model notebook
-
-- [ ] Loads `notebooks/stage3_output/rq1_split_membership.csv`, never calls `train_test_split`
-- [ ] Uses only `X_train` / `y_train` (656 tumours)
-- [ ] `CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`
-- [ ] All preprocessing (imputation, scaling, selection, PCA) **inside** the `Pipeline`
-- [ ] `scoring='f1_macro'`; also report per-class F1
-- [ ] Majority baseline shown for comparison
-- [ ] RQ2 check: same configuration without the PAM50 genes
-- [ ] Final fit on all 656, saved as `.joblib` in `stage<N>_output/`, plus a protocol `.json`
-- [ ] **No test-set predictions** (that's Stage 6)
-- [ ] Run All before committing; work on your own branch; merge via pull request
-
----
-
-## 5. Timeline and who does what
-
-| Dates | Task | Who |
-|---|---|---|
-| Fri 4 – Sun 6 Dec | Stage 5 random forest | … |
-| Fri 4 – Sun 6 Dec | Stage 5b kNN | … |
-| Fri 4 – Mon 7 Dec | RQ3 clustering | … |
-| **Mon 7 Dec, evening** | **Model freeze:** no more tuning after this | everyone |
-| Tue 8 – Wed 9 Dec | Stage 6 final test, statistics, top genes | … |
-| Thu 10 – Sat 12 Dec | Slides | everyone |
-| Sun 13 – Mon 14 Dec | Rehearsal, final fixes, README | everyone |
-| **Tue 15 / Thu 17 Dec** | **Presentation** | everyone |
-
-*Fill in the names in the "Who" column (edit this file on GitHub with the pencil icon, or in a branch).*
+The checklist every new model notebook must pass is also in the plan.
