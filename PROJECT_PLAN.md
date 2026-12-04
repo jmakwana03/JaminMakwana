@@ -59,6 +59,8 @@ Usage in a notebook: `import sys; sys.path.append('..'); from src.project_utils 
 
 **Done when:** Stage 4 and 4b give the same numbers when loading through the helper (quick check, no need to rewrite them).
 
+**Status: ✅ done.** `python src/verify_setup.py --full` reproduces Stage 3 (656 tumours, class counts), the Stage 4 baseline (0.1694), Stage 4 logistic regression (0.8911 all genes, 0.9276 top-1100) and the Stage 4b linear-SVM fold scores exactly.
+
 ---
 
 ## Stage 5 · Decision tree + random forest (eager learners)
