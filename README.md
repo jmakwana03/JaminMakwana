@@ -2,7 +2,8 @@
 
 Predicting breast cancer (PAM50) subtypes from gene expression (RNA-seq, TCGA).
 
-**New to the repo? Read [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md) first.**
+**New to the repo? Read [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md) first.**  
+**Where are we and what's next? See [`PROJECT_STATUS.md`](PROJECT_STATUS.md).**
 
 ## Research questions
 - **RQ1:** Can a machine-learning model predict the PAM50 subtype from gene expression?
@@ -21,7 +22,8 @@ Predicting breast cancer (PAM50) subtypes from gene expression (RNA-seq, TCGA).
 | 3 | `BRCA_RNAseq_Stage3_ML_Preprocessing_Confirmed.ipynb` | One stratified 80/20 split (656 train / 165 test) → `stage3_output/` | done |
 | 4 | `BRCA_RNAseq_Stage4_Logistic_Regression.ipynb` | Logistic regression, tuned with 5-fold CV on the training set | done |
 | 4b | `BRCA_RNAseq_Stage4b_SVM.ipynb` | Linear vs. RBF SVM, tuned the same way | done |
-| 5 | – | Random forest | to do |
+| 5 | – | Random forest (eager learner) | to do |
+| 5b | – | k-nearest neighbours (lazy learner), to contrast eager vs. lazy learning | to do |
 | 6 | – | Final evaluation on the 165 test tumours (once!), McNemar, bootstrap, permutation test | to do |
 | RQ3 | – | Clustering (PCA, k-means, DBSCAN, ARI) | to do |
 
