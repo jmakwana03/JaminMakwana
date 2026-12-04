@@ -2,6 +2,8 @@
 
 Predicting breast cancer (PAM50) subtypes from gene expression (RNA-seq, TCGA).
 
+**New to the repo? Read [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md) first.**
+
 ## Research questions
 - **RQ1:** Can a machine-learning model predict the PAM50 subtype from gene expression?
 - **RQ2:** Is the information also present outside the 50 PAM50 genes?
@@ -11,17 +13,29 @@ Predicting breast cancer (PAM50) subtypes from gene expression (RNA-seq, TCGA).
 - Jamin Makwana
 - (add the other three group members)
 
+## Pipeline (run the notebooks in this order)
+| Stage | Notebook (`notebooks/`) | What it does | Status |
+|---|---|---|---|
+| 1 | `Stage1_Data_Inspection_Cleaning.ipynb` | Cleaning → `cleaned_output/` (821 tumours × 16,172 genes) | done |
+| 2 | `BRCA_RNAseq_Stage2_EDA_Updated.ipynb` | Exploratory data analysis | done |
+| 3 | `BRCA_RNAseq_Stage3_ML_Preprocessing_Confirmed.ipynb` | One stratified 80/20 split (656 train / 165 test) → `stage3_output/` | done |
+| 4 | `BRCA_RNAseq_Stage4_Logistic_Regression.ipynb` | Logistic regression, tuned with 5-fold CV on the training set | done |
+| 4b | `BRCA_RNAseq_Stage4b_SVM.ipynb` | Linear vs. RBF SVM, tuned the same way | done |
+| 5 | – | Random forest | to do |
+| 6 | – | Final evaluation on the 165 test tumours (once!), McNemar, bootstrap, permutation test | to do |
+| RQ3 | – | Clustering (PCA, k-means, DBSCAN, ARI) | to do |
+
 ## Repository structure
 | Path | Content |
 |---|---|
-| `data/raw/` | `dataset.csv`, `outcome.csv` (local only, not in Git) |
-| `data/processed/` | cleaned data (local only) |
-| `notebooks/` | `01_cleaning`, `02_rq1_classification`, `03_rq2_without_pam50`, `04_rq3_clustering` |
-| `notebooks/BRCA_RNAseq_Stage4b_SVM.ipynb` | Stage 4b: linear vs. RBF SVM, tuned on the Stage 3 training split (test set reserved for Stage 6) |
-| `results/figures/svm/` | SVM figures (C curve, linear vs. RBF, feature selection, OOF confusion matrix, PCA 2D/3D) |
-| `src/` | shared helper functions |
+| `data/raw/` | put `dataset.csv` and `outcome.csv` here (local only, not in Git) |
+| `notebooks/` | the Stage notebooks above |
+| `notebooks/stage3_output/rq1_split_membership.csv` | **the shared train/test split** – the only data file in Git |
+| `notebooks/*_output/` | everything else the notebooks write (local only, recreated by running them) |
 | `results/figures/` | figures for the presentation |
+| `results/` | small result summaries (e.g. `svm_stage4b_protocol.json`) |
 | `presentation/` | slides (15 / 17 December) |
+| `src/` | shared helper functions |
 
 ## Setup
 ```bash
@@ -30,9 +44,10 @@ cd JaminMakwana
 conda env create -f environment.yml
 conda activate myenv
 ```
-Copy `dataset.csv` and `outcome.csv` into `data/raw/` (the 128 MB file is excluded by `.gitignore`).
+Copy `dataset.csv` and `outcome.csv` into `data/raw/`, then run Stage 1 and Stage 3 once (see `GITHUB_GUIDE.md`).
 
-## Workflow
-1. `git pull` before you start
-2. work in your own notebook, one notebook per person at a time
-3. `git add .` → `git commit -m "message"` → `git push`
+## Ground rules
+1. Never commit data (`.csv` is ignored on purpose).
+2. Never make a new train/test split – always use `notebooks/stage3_output/rq1_split_membership.csv`.
+3. The 165 test tumours are used **only in Stage 6**. All tuning uses 5-fold CV on the 656 training tumours.
+4. Work on a branch, merge via pull request (details in `GITHUB_GUIDE.md`).

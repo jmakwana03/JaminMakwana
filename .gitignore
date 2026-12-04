@@ -5,6 +5,14 @@ data/processed/*
 !data/processed/.gitkeep
 *.csv
 
+# Generated outputs of the Stage notebooks (recreated by running them)
+notebooks/*_output/*
+*.joblib
+
+# EXCEPTION: the Stage 3 train/test split is the shared source of truth -> tracked in Git
+!notebooks/stage3_output/
+!notebooks/stage3_output/rq1_split_membership.csv
+
 # Python / Jupyter
 __pycache__/
 *.pyc
