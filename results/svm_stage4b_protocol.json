@@ -20,8 +20,50 @@
   "chosen_kernel": "linear",
   "chosen_feature_configuration": "all_nonconstant",
   "selection_cv_macro_f1": 0.8998,
-  "rq2_cv_with_pam50": 0.8998,
-  "rq2_cv_without_pam50": 0.8986,
+  "rq2_feature_selection": [
+    {
+      "feature_set": "all_nonconstant",
+      "k": "all",
+      "mean_cv_macro_f1": 0.8998,
+      "sd_cv_macro_f1": 0.0222
+    },
+    {
+      "feature_set": "top_500_ANOVA",
+      "k": 500,
+      "mean_cv_macro_f1": 0.8425,
+      "sd_cv_macro_f1": 0.0235
+    },
+    {
+      "feature_set": "top_700_ANOVA",
+      "k": 700,
+      "mean_cv_macro_f1": 0.8635,
+      "sd_cv_macro_f1": 0.0236
+    },
+    {
+      "feature_set": "top_900_ANOVA",
+      "k": 900,
+      "mean_cv_macro_f1": 0.8709,
+      "sd_cv_macro_f1": 0.0411
+    },
+    {
+      "feature_set": "top_1100_ANOVA",
+      "k": 1100,
+      "mean_cv_macro_f1": 0.8725,
+      "sd_cv_macro_f1": 0.0394
+    },
+    {
+      "feature_set": "top_1500_ANOVA",
+      "k": 1500,
+      "mean_cv_macro_f1": 0.8856,
+      "sd_cv_macro_f1": 0.038
+    },
+    {
+      "feature_set": "top_2000_ANOVA",
+      "k": 2000,
+      "mean_cv_macro_f1": 0.8891,
+      "sd_cv_macro_f1": 0.0446
+    }
+  ],
   "support_vectors": {
     "Basal": 52,
     "Her2": 49,

@@ -1,6 +1,8 @@
 # Full project plan (until the presentation)
 
-*Created 4 December 2026 · Presentations: **15 / 17 December 2026***
+*Created 4 December 2026, updated 7 December (new RQ2) · Presentations: **15 / 17 December 2026***
+
+> **7 Dec update:** RQ2 is now *"Does ANOVA-based feature selection improve the classifiers?"* The PAM50 removal is an exploratory **add-on** of RQ2, run centrally in Stage 5d (not in every model notebook). Reasons and open decisions: [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 This is the detailed plan for everything that is still to do: every notebook with its content, figures and the questions it must answer, then the slides. Current results are in [`PROJECT_STATUS.md`](PROJECT_STATUS.md); how to use Git is in [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md).
 
@@ -65,7 +67,9 @@ Usage in a notebook: `import sys; sys.path.append('..'); from src.project_utils 
 
 ## Stage 5 · Decision tree + random forest (eager learners)
 
-**Notebook:** `BRCA_RNAseq_Stage5_Tree_Random_Forest.ipynb` · **Output:** `stage5_output/`
+**Notebook:** `BRCA_RNAseq_Stage5_Random_Forest_RQ1_RQ2.ipynb` · **Output:** `stage5_rf_output/`
+
+**Status (7 Dec): ✅ random forest done** (300 trees, balanced, ANOVA top 2000; CV macro-F1 0.918 vs. 0.900 with all genes). **Open improvements:** extend the k grid beyond 2000 (best k is at the edge of the grid), tune `max_features`, fold-by-fold comparison with vs. without ANOVA, OOB score; decision tree (sections 2–4 below) not done yet (optional).
 
 **Questions it must answer**
 1. How well does a single tree do, and why is it unstable? (W7: high variance)
@@ -84,8 +88,8 @@ Usage in a notebook: `import sys; sys.path.append('..'); from src.project_utils 
 | 4 | **Tree figure** | `plot_tree` of a depth-3 tree (readable rules, e.g. "ESR1 ≤ x → …"); interpretable slide |
 | 5 | **Random forest** | `RandomForestClassifier(random_state=42, n_jobs=-1, oob_score=True)`; tune `n_estimators` (300, 500), `max_features` ('sqrt', 0.02, 0.05), `max_depth` (None, 20), `min_samples_leaf` (1, 3), `class_weight` (None, 'balanced', 'balanced_subsample'). No scaling needed (W8). |
 | 6 | **OOB error vs. CV** | report OOB accuracy / OOB-based macro-F1 of the final forest next to the CV score (W8: OOB as built-in validation) |
-| 7 | Feature-selection check | best settings fixed; all genes vs. ANOVA top 500 / 1000 / 2000 inside the pipeline (same grid as every other model) |
-| 8 | RQ2 check | same configuration without the PAM50 genes, same folds |
+| 7 | **RQ2:** ANOVA vs. all genes | all genes vs. ANOVA top-k inside the pipeline, with the **shared k grid** (see checklist); forest settings re-tuned per k; fold-by-fold comparison |
+| 8 | *(PAM50 add-on)* | not here: run centrally in Stage 5d |
 | 9 | OOF diagnostics | per-class precision, recall, **specificity**, F1; confusion matrix |
 | 10 | **Feature importances** | top 20 genes (impurity importance) of the final forest; mark PAM50 genes in the plot. Note: importance ≠ causality, correlated genes share importance. |
 | 11 | Fit on all 656, save | `.joblib`, importances `.csv`, protocol `.json` |
@@ -114,7 +118,7 @@ Usage in a notebook: `import sys; sys.path.append('..'); from src.project_utils 
 | 4 | Tuning | `n_neighbors` 1, 3, 5, 7, 11, 15, 21, 25, 31 (start value √N: √525 ≈ 23); `weights` uniform / distance; `metric` euclidean / manhattan (W8) |
 | 5 | **K plot** | CV macro-F1 (validation) and training macro-F1 vs. K → small K overfits (low bias, high variance), large K underfits (W8) |
 | 6 | Her2 check | kNN has no `class_weight`; look at Her2 recall. If clearly worse: try random oversampling **inside the folds** (W9 imbalance) as an extra variant, otherwise just report it |
-| 7 | RQ2 check, OOF diagnostics | as above |
+| 7 | **RQ2:** ANOVA vs. all genes (shared k grid, fold by fold), OOF diagnostics | as above; the PCA variants are an extra comparison, not part of RQ2 |
 | 8 | Fit on all 656, save | |
 
 **Figures:** K plot · reduction comparison (bar chart) · per-class F1
@@ -159,7 +163,8 @@ Loads the **final configuration** of every model (from the protocol files) and r
 | 2 | Table: model · genes · CV macro-F1 (mean ± SD) · fit time · predict time |
 | 3 | Fold plot: all models, 5 folds (paired) |
 | 4 | **Eager vs. lazy** figure: fit time vs. predict time per model (kNN: ≈ 0 fit, slowest predict) |
-| 5 | Same comparison without PAM50 genes (RQ2 overview) |
+| 5 | **RQ2 summary:** per model, best with ANOVA vs. best with all genes, fold by fold → H2 decision (criterion in `PROJECT_STATUS.md`, section 4) |
+| 5a | **RQ2 add-on (exploratory):** every final model with (i) its genes, (ii) the same **without** the 44 PAM50 genes (removed *before* selection), (iii) **only** the 44 PAM50 genes; plus: how many of the 44 PAM50 genes does ANOVA pick by itself per model? → one table, one figure. Interpretation: correlated genes carry the same signal, so this illustrates circularity; it is not a hypothesis test. |
 | 6 | **Freeze:** write `final_models.json` listing exactly which saved pipelines go to Stage 6. After this: no more tuning. |
 
 ---
@@ -200,11 +205,11 @@ Uses all **821** labelled tumours (no test-set issue: labels are hidden during c
 | 5 | **One-vs-rest ROC curves + AUC** per subtype (LogReg, RF, kNN via `predict_proba`; SVM via `decision_function` scores, as ROC only needs a ranking) | W9 |
 | 6 | **Precision-recall curves** per subtype, especially Her2 (8 % prevalence) | W10 |
 | 7 | **McNemar tests** for pairs of models; with 4–5 models, correct for multiple testing with **Bonferroni** (e.g. 6 pairs → α = 0.05 / 6 = 0.0083) | W3 |
-| 8 | **H2:** bootstrap the test set 2000× → 95 % CI of macro-F1(without PAM50) − macro-F1(with PAM50); supported if the whole CI is above −0.05 | briefing |
+| 8 | **RQ2 on the test set (only if decided):** for each model, both saved versions (with / without ANOVA) on the same 165 tumours; bootstrap the test set 2000× → 95 % CI of macro-F1(ANOVA) − macro-F1(all genes) | W4 |
 | 9 | CV vs. test score per model (how optimistic was CV?) | W4 |
 | 10 | Save all predictions and tables | |
 
-**Figures:** results table · confusion matrix of the main model · ROC + PR curves · bootstrap CI plot (H2) · permutation histogram (H1)
+**Figures:** results table · confusion matrix of the main model · ROC + PR curves · bootstrap CI plot (RQ2, if done) · permutation histogram (H1)
 
 ---
 
@@ -228,10 +233,11 @@ Uses all **821** labelled tumours (no test-set issue: labels are hidden during c
 - [ ] Uses only `X_train` / `y_train` (656 tumours)
 - [ ] `CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`
 - [ ] All preprocessing (imputation, scaling, selection, PCA, oversampling) **inside** the `Pipeline`
-- [ ] Same feature-selection grid as the other models: all genes, ANOVA top 500 / 1000 / 2000
+- [ ] **RQ2:** same feature-selection grid as the other models: all genes, ANOVA top 500 / 1000 / 2000 / 3000 / 5000 (proposal, see open decisions); compare fold by fold
 - [ ] `scoring='f1_macro'`; also per-class precision, recall, specificity, F1
 - [ ] Majority baseline shown for comparison
-- [ ] RQ2 check: same configuration without the PAM50 genes
+- [ ] If RQ2 is tested on the test set: save the best version **with** and **without** ANOVA
+- [ ] No PAM50 experiments in the model notebooks (the add-on runs in Stage 5d)
 - [ ] Training vs. validation score reported (overfitting check)
 - [ ] Final fit on all 656, saved as `.joblib` in `stage<N>_output/`, plus a protocol `.json`
 - [ ] **No test-set predictions** (that's Stage 6)
@@ -260,7 +266,7 @@ Uses all **821** labelled tumours (no test-set issue: labels are hidden during c
 |---|---|---|---|---|
 | 1 | Title | project, group, date | – | – |
 | 2 | Motivation | breast cancer subtypes guide therapy; PAM50 = 50-gene test | simple schematic | why subtypes matter |
-| 3 | Research questions | RQ1 Predict, RQ2 Remove, RQ3 Structure + H1–H3 with thresholds | table | what we test, fixed in advance |
+| 3 | Research questions | RQ1 Predict, RQ2 Select (+ PAM50 add-on), RQ3 Structure + H1–H3 | table | what we test, fixed in advance |
 | 4 | Data | 1,218 samples × 16,383 genes → 821 × 16,172; class distribution | bar chart (Stage 2) | p ≫ n, unbalanced classes |
 | 5 | Cleaning & EDA | primary tumours only, Normal-like removed, zero genes, impossible values; marker genes differ between subtypes | 1 EDA figure (e.g. ESR1/ERBB2 boxplots) | data quality, biology visible |
 | 6 | Workflow & leakage prevention | split first (656/165) → pipeline inside CV → test once | flow diagram | why our numbers are honest |
@@ -270,7 +276,8 @@ Uses all **821** labelled tumours (no test-set issue: labels are hidden during c
 | 10 | Eager vs. lazy | fit vs. predict time | Stage 5d timing figure | kNN: no training, slow predictions |
 | 11 | **RQ1 result** | test macro-F1 of all models, H1 decision, permutation p | Stage 6 table + permutation histogram | H1 supported / rejected |
 | 12 | Errors | confusion matrix + PR curve for Her2 | Stage 6 | LumA ↔ LumB is the hard part |
-| 13 | **RQ2 result** | with vs. without PAM50, bootstrap CI | Stage 6 CI plot | information beyond PAM50? |
+| 13 | **RQ2 result** | per model: all genes vs. ANOVA (fold by fold; test CI if done) | Stage 5d / Stage 6 | ANOVA helps LR and RF, not the SVM: depends on the model |
+| 13b | **RQ2 add-on** | without / only the 44 PAM50 genes; PAM50 genes among ANOVA's picks | Stage 5d table | labels are computed from these genes → circularity; signal is redundant across correlated genes |
 | 14 | **RQ3 result** | PCA by subtype, silhouette/elbow, ARI, contingency table | RQ3 figures | Basal separates; luminal subtypes blend |
 | 15 | Interpretation | top genes, LumA vs. LumB proliferation genes | Stage 7 | biology matches |
 | 16 | Limitations & ethics | one cohort; labels from a gene formula (circularity); small Her2 class; CV optimistic; not a clinical tool; data consent and representativeness | text | critical thinking |
@@ -285,9 +292,11 @@ Prepared from the "likely TA questions" in the briefing:
 | Why macro-F1 and not accuracy? | baseline 51 % accuracy but 0.17 macro-F1 |
 | Why was Normal-like removed? | 95 of 119 labels belong to healthy tissue |
 | How did you prevent leakage? | split first, pipeline, one test evaluation |
-| Isn't this circular? | RQ2 + "PAM50 only" model |
+| Isn't this circular? | RQ2 add-on: PAM50-only model and removal; why it can't prove new biology (correlated genes) |
+| Why did RQ2 change? | the removal experiment can't be interpreted (correlated genes), so it became an exploratory add-on |
+| Why ANOVA? | week 6 filter method: fast and model-independent for 16,155 genes; wrappers infeasible; limitation: univariate, ignores interactions and redundancy |
 | Linear vs. RBF SVM | linear wins in all 5 folds; p ≫ n |
-| Why thresholds 0.80 and 0.05? | fixed in advance; 0.05 ≈ 8 tumours out of 165 |
+| Why the threshold 0.80? | fixed in advance; clinically sensible minimum, realistic according to the pilot |
 | Hyperparameter tables | best settings per model |
 | Decision tree figure | interpretable rules |
 | kNN K plot | bias-variance trade-off |
@@ -298,6 +307,8 @@ Prepared from the "likely TA questions" in the briefing:
 ---
 
 ## Timeline
+
+> **7 Dec:** behind the original schedule (kNN and Stage 5d not done yet). The freeze date has to be re-agreed (proposal: Wed 9 Dec evening); the dates below are the original plan.
 
 | Date | Work | Done when |
 |---|---|---|
