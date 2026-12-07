@@ -1,35 +1,46 @@
 # Project status and next steps
 
-*Last updated: 4 December 2026 · Presentations: **15 / 17 December 2026***
+*Last updated: 7 December 2026 · Presentations: **15 / 17 December 2026***
 
-How to work with the repository is in [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md). This page shows **where we are** and **what is left**.
+RQ2 and the PAM50 add-on explained: [`RQ2_OVERVIEW.md`](RQ2_OVERVIEW.md). How to work with the repository is in [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md). The detailed plan is in [`PROJECT_PLAN.md`](PROJECT_PLAN.md). This page shows **what our research questions are, where we are, and what is left**.
 
 ---
 
 ## 1. Our project in one minute
 
-**Data:** TCGA breast cancer RNA-seq, 1,218 samples × 16,383 genes → after cleaning **821 primary tumours × 16,172 genes** with a PAM50 label (LumA 421, LumB 192, Basal 141, Her2 67).
-
-| | Question | Hypothesis (fixed before the final test) |
-|---|---|---|
-| **RQ1** Predict | Can ML predict the PAM50 subtype from gene expression? | **H1:** regularised logistic regression reaches macro-F1 **≥ 0.80** on the held-out test set, clearly above chance (permutation test) |
-| **RQ2** Remove | Is the information also outside the 50 PAM50 genes? | **H2:** without the PAM50 genes, macro-F1 drops by **at most 0.05** (bootstrap 95 % CI of the difference above −0.05) |
-| **RQ3** Structure | Do the subtypes appear as clusters when labels are hidden? | **H3:** k-means clusters agree with the subtypes better than chance (**ARI > 0**, permutation test) |
+**Data:** TCGA breast cancer RNA-seq, 1,218 samples × 16,383 genes → after cleaning **821 primary tumours × 16,172 genes** with a PAM50 subtype label (LumA 421, LumB 192, Basal 141, Her2 67). The labels are TCGA's PAM50 subtype calls (Parker et al., 2009): a classifier that assigns a tumour to the nearest of five subtype profiles, using 50 genes.
 
 **Main metric:** macro-F1 (classes are unbalanced; always predicting LumA gives 51 % accuracy but only 0.17 macro-F1).
+
+### Research questions (updated 7 December)
+
+| | Question | Hypothesis | Decided in |
+|---|---|---|---|
+| **RQ1 Predict** | Can supervised machine learning predict the PAM50 subtype of a breast tumour from its gene expression? | **H1:** the regularised logistic regression reaches macro-F1 **≥ 0.80** on the 165 held-out test tumours and is clearly better than chance (permutation test) | Stage 6 |
+| **RQ2 Select** | Which genes do our classifiers need? Does **ANOVA-based feature selection** improve their predictive performance? | **H2:** for each model, ANOVA selection gives a higher macro-F1 than using all genes | Model notebooks (CV) + Stage 6 (test, paired bootstrap) |
+| ↳ *RQ2 add-on* | What happens **without** the 44 PAM50 genes, and with **only** them? How many PAM50 genes does ANOVA pick by itself? | none: **exploratory**, to show the circularity of the labels | separate add-on notebook (CV only) |
+| **RQ3 Structure** | Do the subtypes appear as natural clusters when the labels are hidden? | **H3:** k-means clusters agree with the subtypes better than chance (**ARI > 0**, permutation test) | RQ3 notebook |
+
+**Side aspect of RQ1 (descriptive):** eager learners (logistic regression, SVM, random forest) vs. a lazy learner (kNN): fit and prediction times.
+
+### Why RQ2 changed
+
+RQ2 used to be *"Is the information also present outside the 50 PAM50 genes?"*, tested by removing the 44 PAM50 genes in our data. We realised this experiment **cannot be interpreted clearly**: many genes are strongly correlated with the PAM50 genes, so after removing them a model can use the same signal from correlated genes. An unchanged score therefore does not show that the model found new biology. We also cannot check how exactly TCGA computed the labels from the data.
+
+So RQ2 now asks whether a **data-driven** gene selection (ANOVA filter, week 6) helps. The PAM50 removal stays as an **add-on** that contrasts this with an **expert-defined** gene set (the published PAM50 list), and illustrates the circularity: the labels are computed from gene expression, so predicting them from gene expression is partly circular. This is also named as a limitation in the presentation.
 
 ---
 
 ## 2. Where we are
 
 ```
-Stage 1 ✅ → Stage 2 ✅ → Stage 3 ✅ → Stage 4 ✅ LogReg
+Stage 1 ✅ → Stage 2 ✅ → Stage 3 ✅ → Stage 4  ✅ Logistic regression
                                     → Stage 4b ✅ SVM
-                                    → Stage 5  ⬜ Random forest
-                                    → Stage 5b ⬜ kNN
-                                                 ↓ (all models frozen)
-                                     Stage 6 ⬜ final test evaluation (once)
-RQ3 ⬜ clustering (independent of the stages above, can run in parallel)
+                                    → Stage 5  ✅ Random forest
+                                    → Stage 6  ✅ final test of LR, RF, SVM (run 7 Dec) → LR/RF/SVM are now FROZEN
+                                    → Stage 5b ⬜ kNN (open: still include? see section 4)
+                                    → RQ2 add-on ⬜ PAM50 notebook (CV only, does not touch Stage 6)
+RQ3 ⬜ clustering (independent)
 ```
 
 | Stage | Notebook | Result | Status |
@@ -37,50 +48,90 @@ RQ3 ⬜ clustering (independent of the stages above, can run in parallel)
 | 1 Cleaning | `Stage1_Data_Inspection_Cleaning` | 821 × 16,172; 211 all-zero genes removed; 3 impossible values (> 30) set to missing; Normal-like and non-primary samples removed | ✅ |
 | 2 EDA | `BRCA_RNAseq_Stage2_EDA_Updated` | Distributions, missingness, marker genes, statistics | ✅ |
 | 3 Split | `BRCA_RNAseq_Stage3_ML_Preprocessing_Confirmed` | Stratified 80/20, seed 42 → **656 train / 165 test**; saved in `notebooks/stage3_output/rq1_split_membership.csv` (on GitHub) | ✅ |
-| 4 Logistic regression | `BRCA_RNAseq_Stage4_Logistic_Regression` | Chosen: C = 0.01, balanced, top-1100 ANOVA genes | ✅ |
-| 4b SVM | `BRCA_RNAseq_Stage4b_SVM` | Chosen: **linear** kernel, C = 0.0001, balanced, all genes | ✅ |
-| 5 Random forest | – | – | ⬜ next |
-| 5b kNN | – | – | ⬜ next |
-| 6 Final test | – | – | ⬜ after 5 and 5b |
+| 4 Logistic regression | `BRCA_RNAseq_Stage4_Logistic_Regression` | Chosen: C = 0.01, balanced, ANOVA top 1100 | ✅ |
+| 4b SVM | `BRCA_RNAseq_Stage4b_SVM_No_PAM50` (official: saves both versions for Stage 6) | Chosen: **linear** kernel, C = 0.0001, balanced, all genes; ANOVA version k = 2000. The older `BRCA_RNAseq_Stage4b_SVM` (with the PAM50 section) is superseded | ✅ |
+| 5 Random forest | `BRCA_RNAseq_Stage5_Random_Forest_RQ1_RQ2` | Chosen: 300 trees, balanced, ANOVA top 2000 | ✅ |
+| 6 Final test | `BRCA_RNAseq_Stage6_Final_Compatible_RQ1_RQ2` | LR, RF, SVM, each with and without ANOVA, on the 165 test tumours; paired bootstrap for RQ2 | ✅ (7 Dec) |
+| 5b kNN | – | – | ⬜ open |
+| RQ2 add-on (PAM50) | – | ANOVA overlap already computed (see `RQ2_OVERVIEW.md`) | ⬜ notebook to do |
 | RQ3 Clustering | – | (pilot in the briefing: ARI 0.39) | ⬜ no notebook yet |
 
-### Results so far (5-fold CV on the 656 training tumours, **not** test results)
+Helper: `src/project_utils.py` + `src/verify_setup.py` ✅ (shared loading, CV folds, colours; checked against Stages 1–4b).
 
-| Model | Genes | CV macro-F1 |
+### Final test results (Stage 6, 165 held-out tumours)
+
+**RQ1** (configurations chosen by CV beforehand):
+
+| Model | Test macro-F1 | Test accuracy | Errors |
+|---|---|---|---|
+| **Logistic regression** (ANOVA top 1100) | **0.906** | 90.9 % | 15 of 165 |
+| Random forest (ANOVA top 2000) | 0.871 | 89.1 % | 18 |
+| Linear SVM (all genes) | 0.866 | 88.5 % | 19 |
+
+H1 (LR ≥ 0.80): **0.906 ≥ 0.80**, supported (permutation test against chance still to add). Basal was classified perfectly by all models; LumB and Her2 are the hard classes. The differences between models are a few tumours (15 vs. 18 vs. 19 errors), so not evidence of a clear winner (McNemar test still to add).
+
+**RQ2** (with − without ANOVA, test set):
+
+| Model | Without ANOVA | With ANOVA | Difference | 95 % bootstrap interval |
+|---|---|---|---|---|
+| Logistic regression | 0.915 | 0.906 | −0.010 | −0.061 to +0.036 |
+| Random forest | 0.853 | 0.871 | +0.018 | −0.013 to +0.055 |
+| SVM | 0.866 | 0.873 | +0.007 | −0.028 to +0.048 |
+
+All intervals include 0: **ANOVA selection did not reliably improve prediction**, and for LR and SVM the direction differs from CV. Full explanation for the team: [`RQ2_OVERVIEW.md`](RQ2_OVERVIEW.md).
+
+### Cross-validation results (656 training tumours, used to choose the settings)
+
+**RQ1: all models are far above the baseline**
+
+| Model | Chosen configuration | CV macro-F1 |
 |---|---|---|
-| Majority baseline | – | 0.169 |
-| Logistic regression | all | 0.891 |
-| Logistic regression | **top 1100 (ANOVA)** | **0.928** ← chosen |
-| Linear SVM | **all** | **0.900** ← chosen |
-| Linear SVM | top 2000 (ANOVA) | 0.889 |
-| RBF SVM | all | 0.849 |
-| Linear SVM, **without PAM50 genes** (RQ2 check) | all − 44 | 0.899 |
+| Majority baseline (always LumA) | – | 0.169 |
+| Logistic regression | ANOVA top 1100 | **0.928** |
+| Random forest | ANOVA top 2000 | 0.918 |
+| Linear SVM | all genes | 0.900 |
+| RBF SVM (not chosen) | all genes | 0.849 |
+| kNN | – | to do |
+
+**RQ2: does ANOVA selection help? It depends on the model**
+
+| Model | All genes | Best with ANOVA | Difference |
+|---|---|---|---|
+| Logistic regression | 0.891 | 0.928 (k = 1100) | **+0.037** |
+| Random forest | 0.900 | 0.918 (k = 2000) | **+0.018** |
+| Linear SVM | 0.900 | 0.889 (k = 2000) | **−0.011** |
+| kNN | – | – | to do |
 
 **What we learned so far**
-- Both linear models are far above the baseline.
-- A **linear** boundary is enough: the RBF SVM is worse in all 5 folds.
-- Feature selection is **model-specific**: it helps logistic regression and hurts the SVM. Every model must test it itself.
-- Removing the PAM50 genes costs almost nothing in CV (0.900 → 0.899), which supports H2 (final test in Stage 6).
-- The main difficulty is **LumA vs. LumB** (78 % of the SVM's errors). Basal is almost perfect.
+- All models predict the subtypes far better than chance.
+- A **linear** boundary is enough for the SVM: the RBF kernel is worse in all 5 folds.
+- ANOVA selection helps logistic regression and the random forest, but not the SVM (which regularises through its margin and uses many small signals). The method is the same for all models; whether to use it is decided per model by CV.
+- The hardest distinction is **LumA vs. LumB** (78 % of the SVM's errors); Basal is almost perfect.
 
-⚠️ These CV scores were used to choose settings, so they are slightly optimistic. **Which model is best is decided only in Stage 6.**
+⚠️ These CV scores were used to choose settings, so they are optimistic; compare them with the test results above.
 
 ---
 
 ## 3. What's next
 
-The detailed plan, with every notebook, figure, statistical test, the slide outline and the timeline, is in **[`PROJECT_PLAN.md`](PROJECT_PLAN.md)**. In short:
-
 | Package | Content | Priority |
 |---|---|---|
-| WP0 | Shared helper module `src/project_utils.py` (same loading, CV, colours for everyone) | ✅ done, checked against Stages 1–4b (`python src/verify_setup.py --full`) |
-| Stage 5 | Decision tree + random forest (eager), OOB error, feature importances | must |
-| Stage 5b | kNN (lazy), dimensionality reduction, K plot | must |
-| Stage 5c | Lasso logistic regression: how many genes are needed? | should |
-| Stage 5d | CV comparison of all models incl. fit/predict times → **model freeze (Mon 7 Dec)** | must |
+| Stage 6 additions | analyses on the **existing** test predictions, no model changes: permutation test (H1 vs. chance), McNemar tests between models (with Bonferroni), optional ROC/PR curves | must (permutation), should (McNemar) |
+| RQ2 add-on | separate notebook, CV only: final models without / only the 44 PAM50 genes (removed *before* ANOVA), ANOVA–PAM50 overlap table | should |
+| Stage 5b kNN | only if the group still wants the eager-vs-lazy comparison, see decision 1 | open |
 | RQ3 | PCA, k-means, DBSCAN, silhouette, Davies-Bouldin, ARI, NMI, permutation test | must |
-| Stage 6 | Final test: H1, permutation test, ROC/PR curves, McNemar + Bonferroni, bootstrap CI for H2 | must |
-| Stage 7 | Odds ratios, top genes, LumA vs. LumB, unlabelled tumours | should |
-| Slides | 17 main slides + backup slides | must |
+| Stage 7 | odds ratios, top genes, LumA vs. LumB | should |
+| Slides | main slides + backup slides | must |
 
-The checklist every new model notebook must pass is also in the plan.
+⚠️ **No more tuning of LR, RF or SVM.** Their test results are known now; any change would be influenced by the test set. The random-forest improvements suggested earlier (larger k grid, `max_features`) are therefore dropped and can be named as a limitation.
+
+---
+
+## 4. Open decisions (group)
+
+| # | Decision | Notes |
+|---|---|---|
+| 1 | **kNN: still include?** | Possible, because kNN's own test score is not known yet: tune it with CV only, freeze it, then evaluate it **once** on the test set. Report honestly that it was added after the other models' test results. Alternatively drop it and discuss eager vs. lazy only conceptually. |
+| 2 | **Which SVM notebook stays?** | `..._SVM_No_PAM50` feeds Stage 6 → keep it; delete the older `BRCA_RNAseq_Stage4b_SVM.ipynb` to avoid two versions |
+| 3 | **Inform the course team about the RQ2 change** | short email to the course address / TA |
+| 4 | **Uploads directly to `main`** | works, but branches + pull requests (see `GITHUB_GUIDE.md`) avoid overwriting each other |
