@@ -2,6 +2,8 @@
 
 *Created 4 December 2026, updated 7 December (new RQ2) · Presentations: **15 / 17 December 2026***
 
+> **8 Dec:** RQ2 add-on (PAM50) and RQ3 clustering done (results in `PROJECT_STATUS.md`). Remaining: Stage 6 additions (permutation test, McNemar), interpretation, slides.
+>
 > **7 Dec, later:** Stage 6 has been run (test results in `PROJECT_STATUS.md`). LR, RF and SVM are frozen; the sections below for those models are history. Still open: Stage 6 additions (permutation test, McNemar), the PAM50 add-on (CV only), kNN (group decision), RQ3, Stage 7, slides.
 >
 > **7 Dec update:** RQ2 is now *"Does ANOVA-based feature selection improve the classifiers?"* The PAM50 removal is an exploratory **add-on** of RQ2, run centrally in Stage 5d (not in every model notebook). Reasons and open decisions: [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
