@@ -1,0 +1,197 @@
+{
+  "notebook": "RQ2 add-on: PAM50 genes",
+  "type": "exploratory, training CV only",
+  "seed": 42,
+  "training_samples": 656,
+  "cv": "StratifiedKFold(5, shuffle=True, random_state=42)",
+  "pam50_genes_present": [
+    "ACTR3B",
+    "ANLN",
+    "BAG1",
+    "BCL2",
+    "BIRC5",
+    "BLVRA",
+    "CCNB1",
+    "CCNE1",
+    "CDC20",
+    "CDC6",
+    "CEP55",
+    "CXXC5",
+    "ERBB2",
+    "ESR1",
+    "FGFR4",
+    "FOXA1",
+    "FOXC1",
+    "GPR160",
+    "GRB7",
+    "KRT14",
+    "KRT17",
+    "KRT5",
+    "MAPT",
+    "MDM2",
+    "MIA",
+    "MKI67",
+    "MLPH",
+    "MMP11",
+    "MYBL2",
+    "MYC",
+    "NAT1",
+    "NDC80",
+    "NUF2",
+    "ORC6L",
+    "PGR",
+    "PHGDH",
+    "PTTG1",
+    "RRM2",
+    "SFRP1",
+    "SLC39A6",
+    "TMEM45B",
+    "TYMS",
+    "UBE2C",
+    "UBE2T"
+  ],
+  "pam50_genes_missing": [
+    "CDH3",
+    "CENPF",
+    "EGFR",
+    "EXO1",
+    "KIF2C",
+    "MELK"
+  ],
+  "pam50_removed_before_selection": true,
+  "model_settings": {
+    "LR": "ANOVA k=1100, LogisticRegression(lbfgs, C=0.01, balanced)",
+    "RF": "ANOVA k=2000, RandomForest(300, sqrt, balanced)",
+    "SVM": "all genes, linear SVC(C=1e-4, balanced)"
+  },
+  "overlap": [
+    {
+      "ANOVA top k": 50,
+      "PAM50 genes selected": 7,
+      "expected by chance": 0.1,
+      "share of the 44 PAM50 genes selected": "16%",
+      "share of the k selected genes that are PAM50": "14.0%"
+    },
+    {
+      "ANOVA top k": 100,
+      "PAM50 genes selected": 13,
+      "expected by chance": 0.3,
+      "share of the 44 PAM50 genes selected": "30%",
+      "share of the k selected genes that are PAM50": "13.0%"
+    },
+    {
+      "ANOVA top k": 500,
+      "PAM50 genes selected": 29,
+      "expected by chance": 1.4,
+      "share of the 44 PAM50 genes selected": "66%",
+      "share of the k selected genes that are PAM50": "5.8%"
+    },
+    {
+      "ANOVA top k": 1100,
+      "PAM50 genes selected": 35,
+      "expected by chance": 3.0,
+      "share of the 44 PAM50 genes selected": "80%",
+      "share of the k selected genes that are PAM50": "3.2%"
+    },
+    {
+      "ANOVA top k": 2000,
+      "PAM50 genes selected": 38,
+      "expected by chance": 5.4,
+      "share of the 44 PAM50 genes selected": "86%",
+      "share of the k selected genes that are PAM50": "1.9%"
+    }
+  ],
+  "cv_summary": [
+    {
+      "model": "Logistic regression (ANOVA 1100)",
+      "variant": "reference",
+      "genes": 1100,
+      "CV macro-F1 mean": 0.9276,
+      "SD": 0.0395,
+      "difference to reference": NaN,
+      "folds worse than reference": NaN
+    },
+    {
+      "model": "Logistic regression (ANOVA 1100)",
+      "variant": "without_PAM50",
+      "genes": 1100,
+      "CV macro-F1 mean": 0.925,
+      "SD": 0.0377,
+      "difference to reference": -0.0026,
+      "folds worse than reference": 3.0
+    },
+    {
+      "model": "Logistic regression (ANOVA 1100)",
+      "variant": "only_PAM50",
+      "genes": 44,
+      "CV macro-F1 mean": 0.9396,
+      "SD": 0.023,
+      "difference to reference": 0.012,
+      "folds worse than reference": 1.0
+    },
+    {
+      "model": "Random forest (ANOVA 2000)",
+      "variant": "reference",
+      "genes": 2000,
+      "CV macro-F1 mean": 0.9181,
+      "SD": 0.0218,
+      "difference to reference": NaN,
+      "folds worse than reference": NaN
+    },
+    {
+      "model": "Random forest (ANOVA 2000)",
+      "variant": "without_PAM50",
+      "genes": 2000,
+      "CV macro-F1 mean": 0.8976,
+      "SD": 0.0277,
+      "difference to reference": -0.0205,
+      "folds worse than reference": 5.0
+    },
+    {
+      "model": "Random forest (ANOVA 2000)",
+      "variant": "only_PAM50",
+      "genes": 44,
+      "CV macro-F1 mean": 0.9262,
+      "SD": 0.0275,
+      "difference to reference": 0.0081,
+      "folds worse than reference": 3.0
+    },
+    {
+      "model": "Linear SVM (all genes)",
+      "variant": "reference",
+      "genes": 16172,
+      "CV macro-F1 mean": 0.8998,
+      "SD": 0.0222,
+      "difference to reference": NaN,
+      "folds worse than reference": NaN
+    },
+    {
+      "model": "Linear SVM (all genes)",
+      "variant": "without_PAM50",
+      "genes": 16128,
+      "CV macro-F1 mean": 0.8986,
+      "SD": 0.0233,
+      "difference to reference": -0.0012,
+      "folds worse than reference": 1.0
+    },
+    {
+      "model": "Linear SVM (all genes)",
+      "variant": "only_PAM50",
+      "genes": 44,
+      "CV macro-F1 mean": 0.9395,
+      "SD": 0.017,
+      "difference to reference": 0.0397,
+      "folds worse than reference": 1.0
+    }
+  ],
+  "saved_variant_pipelines": {
+    "LR_without_PAM50": "LR_without_PAM50.joblib",
+    "LR_only_PAM50": "LR_only_PAM50.joblib",
+    "RF_without_PAM50": "RF_without_PAM50.joblib",
+    "RF_only_PAM50": "RF_only_PAM50.joblib",
+    "SVM_without_PAM50": "SVM_without_PAM50.joblib",
+    "SVM_only_PAM50": "SVM_only_PAM50.joblib"
+  },
+  "held_out_test_evaluated": false,
+  "caution": "Exploratory. CV estimates on the training set. Removing PAM50 genes cannot remove their information because correlated genes remain."
+}

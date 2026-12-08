@@ -1,6 +1,6 @@
 # RQ2 and the PAM50 add-on — overview
 
-*7 December 2026. What RQ2 asks, what we found (CV and test), what the PAM50 add-on is for, and how to say it correctly in the presentation.*
+*7 December 2026 (add-on results added in the evening). What RQ2 asks, what we found (CV and test), what the PAM50 add-on is for, and how to say it correctly in the presentation.*
 
 ---
 
@@ -97,15 +97,15 @@ ANOVA doesn't know the PAM50 list. On the 656 training tumours, this is where th
 
 Most PAM50 genes are among ANOVA's picks, but almost all of ANOVA's picks (97–98 %) are **not** PAM50 genes.
 
-### Finding 2 (still to run): do the models *need* the PAM50 genes?
+### Finding 2: do the models *need* the PAM50 genes? (done, notebook `BRCA_RNAseq_RQ2_AddOn_PAM50.ipynb`)
 
-A separate notebook, **cross-validation only**, for every final model:
+Every final model with three gene sets, same 5 folds, training data only:
 
 | Variant | Genes |
 |---|---|
-| (i) as in the final model | e.g. ANOVA top 1100 from all genes |
-| (ii) **without PAM50** | remove the 44 PAM50 genes **first**, then ANOVA picks top 1100 from the rest |
-| (iii) **only PAM50** | just the 44 PAM50 genes |
+| reference | as in the final model (LR: ANOVA top 1100 · RF: ANOVA top 2000 · SVM: all genes) |
+| **without PAM50** | remove the 44 PAM50 genes **first**, then the same selection on the rest |
+| **only PAM50** | just the 44 PAM50 genes |
 
 **Why remove them *before* ANOVA, not from ANOVA's picks?**
 
@@ -113,7 +113,32 @@ A separate notebook, **cross-validation only**, for every final model:
 |---|---|
 | 1100 − 35 = **1065** genes left: two things change at once (fewer genes **and** no PAM50) | still **1100** genes (ANOVA picks 35 replacements): only one thing changes |
 
-Earlier result for the SVM: removing the 44 PAM50 genes changed CV macro-F1 from 0.900 to 0.899, so almost nothing.
+**Results (CV macro-F1):**
+
+| Model | Reference | Without PAM50 | Only PAM50 (44 genes) |
+|---|---|---|---|
+| Logistic regression | 0.928 | 0.925 (**−0.003**) | **0.940** |
+| Random forest | 0.918 | 0.898 (**−0.021**, worse in all 5 folds) | 0.926 |
+| Linear SVM | 0.900 | 0.899 (**−0.001**) | **0.940** |
+
+- **Removing PAM50 barely matters** for LR and the SVM. The random forest loses a little (mostly LumB and Her2), because trees split on single strong genes and the replacements are slightly weaker one-gene separators.
+- **44 PAM50 genes alone are as good as or better than thousands of genes**: the clearest sign of circularity, since the labels were computed from these genes.
+- For *only PAM50*, the regularisation strength C of LR and SVM was re-tuned for 44 genes (on the training folds). With the frozen C of the full SVM (0.0001, tuned for 16,000 genes), the SVM with 44 genes collapsed to 0.43: too much regularisation for so few genes. The re-tuned scores are slightly optimistic.
+
+### Finding 3: why removal can't remove the signal (redundancy)
+
+For key PAM50 genes, the most correlated **non-PAM50** gene across the 656 training tumours:
+
+| PAM50 gene | Most correlated non-PAM50 gene (r) | Non-PAM50 genes with \|r\| > 0.7 |
+|---|---|---|
+| MKI67 (proliferation) | KIF11 (0.90) | 87 |
+| CCNB1 (proliferation) | KIF20A (0.88) | 75 |
+| FOXA1 (luminal) | AGR2 (0.83) | 47 |
+| ESR1 (oestrogen receptor) | C6orf97 (0.87) | 31 |
+| ERBB2 (HER2) | STARD3 (0.88), a neighbour on chromosome 17 | 4 |
+| KRT5 (basal) | DSC3 (0.86) | 9 |
+
+When the PAM50 genes are removed, ANOVA simply picks such correlated genes instead. That's why the removal experiment **cannot show "new biology beyond PAM50"**.
 
 ### How to interpret the add-on
 
@@ -138,9 +163,9 @@ Earlier result for the SVM: removing the 44 PAM50 genes changed CV macro-F1 from
 | Part | Notebook | Uses the test set? |
 |---|---|---|
 | RQ2 (with vs. without ANOVA) | LR / RF / SVM notebooks (CV) + **Stage 6** (test, bootstrap) | yes, done 7 Dec |
-| PAM50 add-on | **new separate notebook** (to do) | **no**, CV only, so **Stage 6 does not need to change** |
+| PAM50 add-on | `BRCA_RNAseq_RQ2_AddOn_PAM50.ipynb` (done, CV) | **no**; the six variants are saved, so Stage 6 *can* add them as an **exploratory** extra |
 
-Every extra analysis on the 165 test tumours is one more test of the same small set, so the add-on deliberately stays in CV.
+The add-on's conclusions come from CV. If Stage 6 also evaluates the saved variants on the test set, those numbers are **exploratory** (nothing is tuned on them).
 
 ---
 
@@ -150,6 +175,6 @@ Every extra analysis on the 165 test tumours is one more test of the same small 
 > "ANOVA feature selection did not reliably improve prediction: on the held-out test set it changed macro-F1 by −0.010 (LR), +0.018 (RF) and +0.007 (SVM), and all 95 % bootstrap intervals include zero. The cross-validation differences were partly reversed on the test set, which shows how optimistic CV-based selection can be."
 
 **PAM50 add-on:**
-> "Without knowing the PAM50 list, ANOVA ranks most PAM50 genes among the most discriminative genes (35 of 44 in the top 1100, about 3 expected by chance). This is expected, because the labels are computed from these genes (circularity). PAM50 genes make up only about 3 % of the selected genes, and removing them barely changes performance: the subtype signal is spread redundantly across many correlated genes."
+> "Without knowing the PAM50 list, ANOVA ranks most PAM50 genes among the most discriminative genes (35 of 44 in the top 1100, about 3 expected by chance). With only these 44 genes, our models reach CV macro-F1 0.93–0.94, as good as with thousands of genes, which reflects that the labels are computed from them (circularity). Yet removing them barely changes performance (LR −0.003, SVM −0.001, RF −0.021), because many correlated genes carry the same signal (e.g. MKI67 has 87 non-PAM50 genes with |r| > 0.7)."
 
 **Wording:** say "predicting the **subtype**", not "predicting outcomes" (outcome sounds like survival or relapse).

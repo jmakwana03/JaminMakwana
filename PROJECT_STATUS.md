@@ -39,7 +39,7 @@ Stage 1 ✅ → Stage 2 ✅ → Stage 3 ✅ → Stage 4  ✅ Logistic regression
                                     → Stage 5  ✅ Random forest
                                     → Stage 6  ✅ final test of LR, RF, SVM (run 7 Dec) → LR/RF/SVM are now FROZEN
                                     → Stage 5b ⬜ kNN (open: still include? see section 4)
-                                    → RQ2 add-on ⬜ PAM50 notebook (CV only, does not touch Stage 6)
+                                    → RQ2 add-on ✅ PAM50 notebook (CV; variants saved for an optional exploratory Stage 6 extra)
 RQ3 ⬜ clustering (independent)
 ```
 
@@ -53,7 +53,7 @@ RQ3 ⬜ clustering (independent)
 | 5 Random forest | `BRCA_RNAseq_Stage5_Random_Forest_RQ1_RQ2` | Chosen: 300 trees, balanced, ANOVA top 2000 | ✅ |
 | 6 Final test | `BRCA_RNAseq_Stage6_Final_Compatible_RQ1_RQ2` | LR, RF, SVM, each with and without ANOVA, on the 165 test tumours; paired bootstrap for RQ2 | ✅ (7 Dec) |
 | 5b kNN | – | – | ⬜ open |
-| RQ2 add-on (PAM50) | – | ANOVA overlap already computed (see `RQ2_OVERVIEW.md`) | ⬜ notebook to do |
+| RQ2 add-on (PAM50) | `BRCA_RNAseq_RQ2_AddOn_PAM50` | ANOVA picks 35 of 44 PAM50 genes; without PAM50: LR −0.003, SVM −0.001, RF −0.021; only PAM50 (44 genes): 0.93–0.94; strong redundancy (see `RQ2_OVERVIEW.md`); six variants saved for Stage 6 | ✅ (7 Dec) |
 | RQ3 Clustering | – | (pilot in the briefing: ARI 0.39) | ⬜ no notebook yet |
 
 Helper: `src/project_utils.py` + `src/verify_setup.py` ✅ (shared loading, CV folds, colours; checked against Stages 1–4b).
@@ -117,7 +117,7 @@ All intervals include 0: **ANOVA selection did not reliably improve prediction**
 | Package | Content | Priority |
 |---|---|---|
 | Stage 6 additions | analyses on the **existing** test predictions, no model changes: permutation test (H1 vs. chance), McNemar tests between models (with Bonferroni), optional ROC/PR curves | must (permutation), should (McNemar) |
-| RQ2 add-on | separate notebook, CV only: final models without / only the 44 PAM50 genes (removed *before* ANOVA), ANOVA–PAM50 overlap table | should |
+| RQ2 add-on in Stage 6 (optional) | load the six saved variants (`rq2_pam50_addon_output/`) and report their test scores as **exploratory** | could |
 | Stage 5b kNN | only if the group still wants the eager-vs-lazy comparison, see decision 1 | open |
 | RQ3 | PCA, k-means, DBSCAN, silhouette, Davies-Bouldin, ARI, NMI, permutation test | must |
 | Stage 7 | odds ratios, top genes, LumA vs. LumB | should |

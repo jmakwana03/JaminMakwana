@@ -28,7 +28,7 @@ Hypotheses, results and the reason for the RQ2 change: [`PROJECT_STATUS.md`](PRO
 | 4b | `BRCA_RNAseq_Stage4b_SVM_No_PAM50.ipynb` | Linear vs. RBF SVM, tuned the same way, with/without ANOVA selection (saves both versions for Stage 6) | done |
 | 5 | `BRCA_RNAseq_Stage5_Random_Forest_RQ1_RQ2.ipynb` | Random forest (eager learner), with/without ANOVA selection | done |
 | 5b | – | k-nearest neighbours (lazy learner), to contrast eager vs. lazy learning | to do |
-| – | – | RQ2 add-on: PAM50 genes (CV only), see `RQ2_OVERVIEW.md` | to do |
+| RQ2 add-on | `BRCA_RNAseq_RQ2_AddOn_PAM50.ipynb` | PAM50 genes: ANOVA overlap, models without / only PAM50 (CV), redundancy; saves six variants for Stage 6 | done |
 | 6 | `BRCA_RNAseq_Stage6_Final_Compatible_RQ1_RQ2.ipynb` | Final evaluation of LR, RF, SVM (with/without ANOVA) on the 165 test tumours, paired bootstrap | done (permutation test, McNemar to add) |
 | RQ3 | – | Clustering (PCA, k-means, DBSCAN, ARI) | to do |
 
