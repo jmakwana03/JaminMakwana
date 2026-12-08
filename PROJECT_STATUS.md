@@ -41,6 +41,7 @@ Stage 1 ✅ → Stage 2 ✅ → Stage 3 ✅ → Stage 4  ✅ Logistic regression
                                     → Stage 5b ⬜ kNN (open: still include? see section 4)
                                     → RQ2 add-on ✅ PAM50 notebook (CV; variants saved for an optional exploratory Stage 6 extra)
 RQ3 ✅ clustering (all 821 tumours, unsupervised)
+Stage 7 ✅ interpretation (marker genes, LumA vs. LumB, proliferation)
 ```
 
 | Stage | Notebook | Result | Status |
@@ -55,6 +56,7 @@ RQ3 ✅ clustering (all 821 tumours, unsupervised)
 | 5b kNN | – | – | ⬜ open |
 | RQ2 add-on (PAM50) | `BRCA_RNAseq_RQ2_AddOn_PAM50` | ANOVA picks 35 of 44 PAM50 genes; without PAM50: LR −0.003, SVM −0.001, RF −0.021; only PAM50 (44 genes): 0.93–0.94; strong redundancy (see `RQ2_OVERVIEW.md`); six variants saved for Stage 6 | ✅ (7 Dec) |
 | RQ3 Clustering | `BRCA_RNAseq_RQ3_Clustering` | k-means (k = 4) vs. subtypes: ARI 0.391, permutation p = 0.001 → H3 supported; pure Basal cluster; LumA/LumB mixed | ✅ (8 Dec) |
+| 7 Interpretation | `BRCA_RNAseq_Stage7_Interpretation` | marker genes as expected; LumA vs. LumB = proliferation gradient (score AUC 0.92), misclassified tumours lie in the overlap; unlabelled tumours predicted (exploratory) | ✅ (8 Dec) |
 
 Helper: `src/project_utils.py` + `src/verify_setup.py` ✅ (shared loading, CV folds, colours; checked against Stages 1–4b).
 
@@ -94,6 +96,18 @@ All intervals include 0: **ANOVA selection did not reliably improve prediction**
 
 Same picture as RQ1: Basal is clearly distinct, LumA vs. LumB is the hard boundary.
 
+### Stage 7: what the results mean (training tumours)
+
+| | Result |
+|---|---|
+| Marker genes | all behave as expected: ESR1/PGR/FOXA1 high in luminal, ERBB2/GRB7 high in Her2, basal keratins and FOXC1 high in Basal, proliferation genes low in LumA |
+| Logistic regression genes | Her2 driven by the chromosome-17 HER2 amplicon (GRB7, ERBB2, STARD3, PGAP3); otherwise weight spread over many correlated genes, so single coefficients are unreliable (multicollinearity) |
+| LumA vs. LumB | 3,275 genes differ (Bonferroni); LumB higher in proliferation genes (MYBL2, BIRC5, UBE2C, …); a proliferation score separates them with AUC 0.92 but overlaps → continuum |
+| Misclassified LumA/LumB | lie in the overlap of the proliferation score |
+| Unlabelled tumours (exploratory) | predicted LumA 62 %, LumB 11 %, Basal 21 %, Her2 6 % |
+
+**One story across RQ1, RQ3 and Stage 7:** Basal differs in many strong signals and is easy to separate; LumA and LumB share the hormone-receptor programme and differ mainly in one gradual signal, proliferation.
+
 ### Cross-validation results (656 training tumours, used to choose the settings)
 
 **RQ1: all models are far above the baseline**
@@ -131,10 +145,9 @@ Same picture as RQ1: Basal is clearly distinct, LumA vs. LumB is the hard bounda
 | Package | Content | Priority |
 |---|---|---|
 | Stage 6 additions | analyses on the **existing** test predictions, no model changes: permutation test (H1 vs. chance), McNemar tests between models (with Bonferroni), optional ROC/PR curves | must (permutation), should (McNemar) |
+| Slides | figures ready in `results/figures/` (svm, pam50_addon, rq3, stage7); outline in `PROJECT_PLAN.md` | must |
 | RQ2 add-on in Stage 6 (optional) | load the six saved variants (`rq2_pam50_addon_output/`) and report their test scores as **exploratory** | could |
 | Stage 5b kNN | only if the group still wants the eager-vs-lazy comparison, see decision 1 | open |
-| Stage 7 | odds ratios, top genes, LumA vs. LumB | should |
-| Slides | main slides + backup slides | must |
 
 ⚠️ **No more tuning of LR, RF or SVM.** Their test results are known now; any change would be influenced by the test set. The random-forest improvements suggested earlier (larger k grid, `max_features`) are therefore dropped and can be named as a limitation.
 
