@@ -1,0 +1,157 @@
+{
+  "stage": "Stage 5b: kNN (lazy learner), CV on the 656 training tumours only",
+  "test_set_used": false,
+  "added_after_other_models_tested": true,
+  "scikit_learn": "1.9.1",
+  "grid": {
+    "representations": [
+      "all genes",
+      "ANOVA 100",
+      "ANOVA 500",
+      "ANOVA 1000",
+      "ANOVA 2000",
+      "PCA 10",
+      "PCA 20",
+      "PCA 50",
+      "PCA 100"
+    ],
+    "K": [
+      1,
+      3,
+      5,
+      7,
+      11,
+      15,
+      21,
+      25,
+      31
+    ],
+    "weights": [
+      "uniform",
+      "distance"
+    ],
+    "metric": [
+      "euclidean",
+      "manhattan"
+    ],
+    "preprocessing": "median imputation, zero-variance filter, StandardScaler"
+  },
+  "selection_rule": "highest mean CV macro-F1 per representation; within 0.001 -> smaller representation, then larger K; RQ1 kNN = better of all genes / ANOVA",
+  "frozen": {
+    "knn_full": {
+      "representation": "all genes",
+      "metric": "manhattan",
+      "weights": "uniform",
+      "K": 3,
+      "cv_macro_f1": 0.7158,
+      "cv_sd": 0.0603
+    },
+    "knn_anova": {
+      "representation": "ANOVA 500",
+      "metric": "manhattan",
+      "weights": "uniform",
+      "K": 5,
+      "cv_macro_f1": 0.8839,
+      "cv_sd": 0.023
+    },
+    "knn_pca": {
+      "representation": "PCA 20",
+      "metric": "euclidean",
+      "weights": "distance",
+      "K": 15,
+      "cv_macro_f1": 0.8143,
+      "cv_sd": 0.047
+    }
+  },
+  "rq1_knn": {
+    "name": "knn_anova",
+    "representation": "ANOVA 500",
+    "metric": "manhattan",
+    "weights": "uniform",
+    "K": 5,
+    "cv_macro_f1": 0.8839,
+    "cv_sd": 0.023
+  },
+  "rq2_cv": {
+    "all_genes": 0.7158,
+    "anova": 0.8839,
+    "difference": 0.1681,
+    "folds_anova_better": 5
+  },
+  "oversampling_check": {
+    "best_cv_macro_f1": 0.8796,
+    "gain": -0.0043,
+    "adopted": false
+  },
+  "curse_of_dimensionality_fold1": [
+    {
+      "representation": "all genes",
+      "dimensions": 16147,
+      "mean relative contrast": 1.641,
+      "1-NN same subtype": "77.3%"
+    },
+    {
+      "representation": "ANOVA 2000",
+      "dimensions": 2000,
+      "mean relative contrast": 1.707,
+      "1-NN same subtype": "86.4%"
+    },
+    {
+      "representation": "ANOVA 100",
+      "dimensions": 100,
+      "mean relative contrast": 3.345,
+      "1-NN same subtype": "87.1%"
+    },
+    {
+      "representation": "PCA 100",
+      "dimensions": 100,
+      "mean relative contrast": 3.397,
+      "1-NN same subtype": "79.5%"
+    },
+    {
+      "representation": "PCA 10",
+      "dimensions": 10,
+      "mean relative contrast": 7.29,
+      "1-NN same subtype": "82.6%"
+    }
+  ],
+  "timing_fold1": [
+    {
+      "model": "LR (ANOVA 1100)",
+      "pipeline fit (s)": 1.343,
+      "pipeline predict 131 (s)": 0.0773,
+      "classifier fit (ms)": 126.4597,
+      "classifier predict 131 (ms)": 0.4445,
+      "classifier predict per tumour (ms)": 0.0034,
+      "predict / fit (classifier)": 0.0035
+    },
+    {
+      "model": "RF (ANOVA 2000)",
+      "pipeline fit (s)": 3.1583,
+      "pipeline predict 131 (s)": 0.0847,
+      "classifier fit (ms)": 2109.434,
+      "classifier predict 131 (ms)": 29.648,
+      "classifier predict per tumour (ms)": 0.2246,
+      "predict / fit (classifier)": 0.0141
+    },
+    {
+      "model": "linear SVM (all genes)",
+      "pipeline fit (s)": 2.1509,
+      "pipeline predict 131 (s)": 0.3599,
+      "classifier fit (ms)": 1206.099,
+      "classifier predict 131 (ms)": 267.5803,
+      "classifier predict per tumour (ms)": 2.0271,
+      "predict / fit (classifier)": 0.2219
+    },
+    {
+      "model": "kNN (ANOVA 500)",
+      "pipeline fit (s)": 1.344,
+      "pipeline predict 131 (s)": 0.1444,
+      "classifier fit (ms)": 2.5509,
+      "classifier predict 131 (ms)": 29.0281,
+      "classifier predict per tumour (ms)": 0.2199,
+      "predict / fit (classifier)": 11.3797
+    }
+  ],
+  "majority_baseline_cv": 0.1694
+}
