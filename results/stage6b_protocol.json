@@ -1,0 +1,156 @@
+{
+  "stage": "Stage 6b: statistical tests on the final test results",
+  "reproduces_stage6": true,
+  "h1_permutation": {
+    "observed_macro_f1": 0.9058,
+    "refit_n": 200,
+    "refit_p": 0.005,
+    "refit_null_max": 0.359,
+    "testlabel_n": 10000,
+    "testlabel_p": 0.0001
+  },
+  "mcnemar": [
+    {
+      "question": "RQ1 (models)",
+      "A": "LR_anova",
+      "B": "RF_anova",
+      "A right, B wrong (b)": 11,
+      "A wrong, B right (c)": 8,
+      "exact p": 0.6476,
+      "significant (alpha = 0.0167)": false
+    },
+    {
+      "question": "RQ1 (models)",
+      "A": "LR_anova",
+      "B": "SVM_full",
+      "A right, B wrong (b)": 7,
+      "A wrong, B right (c)": 3,
+      "exact p": 0.3438,
+      "significant (alpha = 0.0167)": false
+    },
+    {
+      "question": "RQ1 (models)",
+      "A": "RF_anova",
+      "B": "SVM_full",
+      "A right, B wrong (b)": 8,
+      "A wrong, B right (c)": 7,
+      "exact p": 1.0,
+      "significant (alpha = 0.0167)": false
+    },
+    {
+      "question": "RQ2 (ANOVA vs. all genes)",
+      "A": "LR_anova",
+      "B": "LR_full",
+      "A right, B wrong (b)": 5,
+      "A wrong, B right (c)": 5,
+      "exact p": 1.0,
+      "significant (alpha = 0.0167)": false
+    },
+    {
+      "question": "RQ2 (ANOVA vs. all genes)",
+      "A": "RF_anova",
+      "B": "RF_full",
+      "A right, B wrong (b)": 5,
+      "A wrong, B right (c)": 4,
+      "exact p": 1.0,
+      "significant (alpha = 0.0167)": false
+    },
+    {
+      "question": "RQ2 (ANOVA vs. all genes)",
+      "A": "SVM_anova",
+      "B": "SVM_full",
+      "A right, B wrong (b)": 5,
+      "A wrong, B right (c)": 6,
+      "exact p": 1.0,
+      "significant (alpha = 0.0167)": false
+    }
+  ],
+  "bonferroni_alpha_per_question": 0.0167,
+  "roc_pr": [
+    {
+      "model": "LR_anova",
+      "subtype": "LumA",
+      "ROC-AUC": 0.984,
+      "PR-AUC (average precision)": 0.986,
+      "chance PR-AUC (prevalence)": 0.515
+    },
+    {
+      "model": "LR_anova",
+      "subtype": "LumB",
+      "ROC-AUC": 0.976,
+      "PR-AUC (average precision)": 0.924,
+      "chance PR-AUC (prevalence)": 0.236
+    },
+    {
+      "model": "LR_anova",
+      "subtype": "Basal",
+      "ROC-AUC": 1.0,
+      "PR-AUC (average precision)": 1.0,
+      "chance PR-AUC (prevalence)": 0.17
+    },
+    {
+      "model": "LR_anova",
+      "subtype": "Her2",
+      "ROC-AUC": 0.995,
+      "PR-AUC (average precision)": 0.948,
+      "chance PR-AUC (prevalence)": 0.079
+    },
+    {
+      "model": "RF_anova",
+      "subtype": "LumA",
+      "ROC-AUC": 0.98,
+      "PR-AUC (average precision)": 0.983,
+      "chance PR-AUC (prevalence)": 0.515
+    },
+    {
+      "model": "RF_anova",
+      "subtype": "LumB",
+      "ROC-AUC": 0.962,
+      "PR-AUC (average precision)": 0.882,
+      "chance PR-AUC (prevalence)": 0.236
+    },
+    {
+      "model": "RF_anova",
+      "subtype": "Basal",
+      "ROC-AUC": 1.0,
+      "PR-AUC (average precision)": 1.0,
+      "chance PR-AUC (prevalence)": 0.17
+    },
+    {
+      "model": "RF_anova",
+      "subtype": "Her2",
+      "ROC-AUC": 0.993,
+      "PR-AUC (average precision)": 0.93,
+      "chance PR-AUC (prevalence)": 0.079
+    },
+    {
+      "model": "SVM_full",
+      "subtype": "LumA",
+      "ROC-AUC": 0.971,
+      "PR-AUC (average precision)": 0.977,
+      "chance PR-AUC (prevalence)": 0.515
+    },
+    {
+      "model": "SVM_full",
+      "subtype": "LumB",
+      "ROC-AUC": 0.94,
+      "PR-AUC (average precision)": 0.84,
+      "chance PR-AUC (prevalence)": 0.236
+    },
+    {
+      "model": "SVM_full",
+      "subtype": "Basal",
+      "ROC-AUC": 1.0,
+      "PR-AUC (average precision)": 1.0,
+      "chance PR-AUC (prevalence)": 0.17
+    },
+    {
+      "model": "SVM_full",
+      "subtype": "Her2",
+      "ROC-AUC": 0.974,
+      "PR-AUC (average precision)": 0.846,
+      "chance PR-AUC (prevalence)": 0.079
+    }
+  ],
+  "tuning_on_test": false
+}
