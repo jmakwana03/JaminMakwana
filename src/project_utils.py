@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 
 __all__ = [
     "SEED", "CLASSES", "PAM50_ALL", "SUBTYPE_COLORS", "REPO_ROOT", "DATA_DIR",
-    "load_train", "load_test", "pam50_genes", "get_cv", "base_steps", "save_stage",
+    "load_train", "load_test", "load_all_labelled", "pam50_genes", "get_cv", "base_steps", "save_stage",
 ]
 
 # ----------------------------------------------------------------------------- constants
@@ -54,7 +54,8 @@ _N_GENES = 16172          # after Stage 1 cleaning
 _N_TRAIN, _N_TEST = 656, 165
 
 
-def _load_split(part: str, base: Path | str | None = None) -> tuple[pd.DataFrame, pd.Series]:
+def _load_checked(base: Path | str | None = None) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
+    """Load the Stage 1 data and the Stage 3 split file, with the Stage 4 checks."""
     base = Path(base) if base is not None else DATA_DIR
     x_file = base / "cleaned_output" / "expression_supervised_4class.csv"
     y_file = base / "cleaned_output" / "labels_supervised_4class.csv"
@@ -79,6 +80,11 @@ def _load_split(part: str, base: Path | str | None = None) -> tuple[pd.DataFrame
     assert (membership.set_index("sample_id").loc[y_all.index, "BRCA_subtype"].to_numpy()
             == y_all.to_numpy()).all(), "Labels in the split file differ from the cleaned labels"
 
+    return X_all, y_all, membership
+
+
+def _load_split(part: str, base: Path | str | None = None) -> tuple[pd.DataFrame, pd.Series]:
+    X_all, y_all, membership = _load_checked(base)
     ids = membership.loc[membership["split"].eq(part), "sample_id"].tolist()
     expected = _N_TRAIN if part == "train" else _N_TEST
     assert len(ids) == expected, f"Expected {expected} {part} samples, got {len(ids)}"
@@ -95,6 +101,16 @@ def load_train(base: Path | str | None = None) -> tuple[pd.DataFrame, pd.Series]
 def load_test(base: Path | str | None = None) -> tuple[pd.DataFrame, pd.Series]:
     """The 165 held-out test tumours. ONLY to be used in Stage 6, once all models are frozen."""
     return _load_split("test", base)
+
+
+def load_all_labelled(base: Path | str | None = None) -> tuple[pd.DataFrame, pd.Series]:
+    """All 821 labelled tumours (training + test), with the same checks.
+
+    For UNSUPERVISED analyses only (RQ3 clustering): the labels may only be used AFTER
+    clustering, to compare clusters with subtypes. Never use this for supervised training.
+    """
+    X_all, y_all, _ = _load_checked(base)
+    return X_all.copy(), y_all.copy()
 
 
 def pam50_genes(columns) -> list[str]:

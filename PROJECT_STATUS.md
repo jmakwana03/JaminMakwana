@@ -1,6 +1,6 @@
 # Project status and next steps
 
-*Last updated: 7 December 2026 · Presentations: **15 / 17 December 2026***
+*Last updated: 8 December 2026 · Presentations: **15 / 17 December 2026***
 
 RQ2 and the PAM50 add-on explained: [`RQ2_OVERVIEW.md`](RQ2_OVERVIEW.md). How to work with the repository is in [`GITHUB_GUIDE.md`](GITHUB_GUIDE.md). The detailed plan is in [`PROJECT_PLAN.md`](PROJECT_PLAN.md). This page shows **what our research questions are, where we are, and what is left**.
 
@@ -40,7 +40,7 @@ Stage 1 ✅ → Stage 2 ✅ → Stage 3 ✅ → Stage 4  ✅ Logistic regression
                                     → Stage 6  ✅ final test of LR, RF, SVM (run 7 Dec) → LR/RF/SVM are now FROZEN
                                     → Stage 5b ⬜ kNN (open: still include? see section 4)
                                     → RQ2 add-on ✅ PAM50 notebook (CV; variants saved for an optional exploratory Stage 6 extra)
-RQ3 ⬜ clustering (independent)
+RQ3 ✅ clustering (all 821 tumours, unsupervised)
 ```
 
 | Stage | Notebook | Result | Status |
@@ -54,7 +54,7 @@ RQ3 ⬜ clustering (independent)
 | 6 Final test | `BRCA_RNAseq_Stage6_Final_Compatible_RQ1_RQ2` | LR, RF, SVM, each with and without ANOVA, on the 165 test tumours; paired bootstrap for RQ2 | ✅ (7 Dec) |
 | 5b kNN | – | – | ⬜ open |
 | RQ2 add-on (PAM50) | `BRCA_RNAseq_RQ2_AddOn_PAM50` | ANOVA picks 35 of 44 PAM50 genes; without PAM50: LR −0.003, SVM −0.001, RF −0.021; only PAM50 (44 genes): 0.93–0.94; strong redundancy (see `RQ2_OVERVIEW.md`); six variants saved for Stage 6 | ✅ (7 Dec) |
-| RQ3 Clustering | – | (pilot in the briefing: ARI 0.39) | ⬜ no notebook yet |
+| RQ3 Clustering | `BRCA_RNAseq_RQ3_Clustering` | k-means (k = 4) vs. subtypes: ARI 0.391, permutation p = 0.001 → H3 supported; pure Basal cluster; LumA/LumB mixed | ✅ (8 Dec) |
 
 Helper: `src/project_utils.py` + `src/verify_setup.py` ✅ (shared loading, CV folds, colours; checked against Stages 1–4b).
 
@@ -79,6 +79,20 @@ H1 (LR ≥ 0.80): **0.906 ≥ 0.80**, supported (permutation test against chance
 | SVM | 0.866 | 0.873 | +0.007 | −0.028 to +0.048 |
 
 All intervals include 0: **ANOVA selection did not reliably improve prediction**, and for LR and SVM the direction differs from CV. Full explanation for the team: [`RQ2_OVERVIEW.md`](RQ2_OVERVIEW.md).
+
+### RQ3 result (all 821 tumours, labels used only after clustering)
+
+| | Result |
+|---|---|
+| Setup | variance top 2,000 genes (no labels) → standardise → PCA (20 PCs, 48.6 % variance) → k-means |
+| k = 4 vs. subtypes | **ARI 0.391**, NMI 0.526, purity 0.733 (pilot: 0.39) |
+| H3 (ARI > 0) | **supported**: permutation test p = 0.001 (shuffled ARI never above 0.015) |
+| What separates | **Basal**: a pure cluster (138 of 138); **Her2**: 66 of 67 in one cluster, mixed with LumB; **LumA/LumB**: blend into each other |
+| Which k do the data prefer? | k = 2 (silhouette 0.30): Basal vs. the rest |
+| Robustness | random starts: ARI between runs ≥ 0.997; other gene/PC numbers: ARI 0.39–0.44 |
+| DBSCAN | at the k-distance knee only one cluster; with a smaller ε: luminal vs. Basal + 22 % noise (Her2 mostly noise) |
+
+Same picture as RQ1: Basal is clearly distinct, LumA vs. LumB is the hard boundary.
 
 ### Cross-validation results (656 training tumours, used to choose the settings)
 
@@ -119,7 +133,6 @@ All intervals include 0: **ANOVA selection did not reliably improve prediction**
 | Stage 6 additions | analyses on the **existing** test predictions, no model changes: permutation test (H1 vs. chance), McNemar tests between models (with Bonferroni), optional ROC/PR curves | must (permutation), should (McNemar) |
 | RQ2 add-on in Stage 6 (optional) | load the six saved variants (`rq2_pam50_addon_output/`) and report their test scores as **exploratory** | could |
 | Stage 5b kNN | only if the group still wants the eager-vs-lazy comparison, see decision 1 | open |
-| RQ3 | PCA, k-means, DBSCAN, silhouette, Davies-Bouldin, ARI, NMI, permutation test | must |
 | Stage 7 | odds ratios, top genes, LumA vs. LumB | should |
 | Slides | main slides + backup slides | must |
 

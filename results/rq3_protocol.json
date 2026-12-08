@@ -1,0 +1,56 @@
+{
+  "research_question": "RQ3: do the PAM50 subtypes appear as natural clusters?",
+  "seed": 42,
+  "samples": 821,
+  "gene_filter": "top 2000 by variance (unsupervised)",
+  "pcs": 20,
+  "pc_variance_explained": 0.486,
+  "kmeans_k4": {
+    "ARI": 0.3909,
+    "NMI": 0.5259,
+    "purity": 0.7333,
+    "mean_silhouette": 0.1718
+  },
+  "permutation_test": {
+    "n": 1000,
+    "p_value": 0.001,
+    "null_max": 0.0153
+  },
+  "best_k_silhouette": 2,
+  "best_k_davies_bouldin": 2,
+  "stability_ari_between_seeds_mean": 0.9993,
+  "sensitivity_ari_range": [
+    0.3909,
+    0.4377
+  ],
+  "dbscan": [
+    {
+      "eps": 9.49,
+      "clusters": 3,
+      "noise %": 21.6,
+      "ARI (noise = own group)": 0.352,
+      "ARI (non-noise only)": 0.384
+    },
+    {
+      "eps": 12.66,
+      "clusters": 1,
+      "noise %": 1.9,
+      "ARI (noise = own group)": 0.011,
+      "ARI (non-noise only)": NaN
+    },
+    {
+      "eps": 15.82,
+      "clusters": 1,
+      "noise %": 0.2,
+      "ARI (noise = own group)": 0.003,
+      "ARI (non-noise only)": NaN
+    },
+    {
+      "eps": 18.99,
+      "clusters": 1,
+      "noise %": 0.1,
+      "ARI (noise = own group)": 0.001,
+      "ARI (non-noise only)": NaN
+    }
+  ]
+}
