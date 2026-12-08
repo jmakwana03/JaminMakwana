@@ -2,7 +2,7 @@
 
 *Created 4 December 2026, updated 7 December (new RQ2) · Presentations: **15 / 17 December 2026***
 
-> **8 Dec:** RQ2 add-on (PAM50), RQ3 clustering and Stage 7 interpretation done (results in `PROJECT_STATUS.md`). Remaining: Stage 6 additions (permutation test, McNemar), slides.
+> **8 Dec:** RQ2 add-on (PAM50), RQ3 clustering and Stage 7 interpretation done (results in `PROJECT_STATUS.md`). Stage 6b (permutation test, McNemar, ROC/PR) done too. Remaining: slides and rehearsal.
 >
 > **7 Dec, later:** Stage 6 has been run (test results in `PROJECT_STATUS.md`). LR, RF and SVM are frozen; the sections below for those models are history. Still open: Stage 6 additions (permutation test, McNemar), the PAM50 add-on (CV only), kNN (group decision), RQ3, Stage 7, slides.
 >

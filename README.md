@@ -29,8 +29,9 @@ Hypotheses, results and the reason for the RQ2 change: [`PROJECT_STATUS.md`](PRO
 | 5 | `BRCA_RNAseq_Stage5_Random_Forest_RQ1_RQ2.ipynb` | Random forest (eager learner), with/without ANOVA selection | done |
 | 5b | – | k-nearest neighbours (lazy learner), to contrast eager vs. lazy learning | to do |
 | RQ2 add-on | `BRCA_RNAseq_RQ2_AddOn_PAM50.ipynb` | PAM50 genes: ANOVA overlap, models without / only PAM50 (CV), redundancy; saves six variants for Stage 6 | done |
-| 6 | `BRCA_RNAseq_Stage6_Final_Compatible_RQ1_RQ2.ipynb` | Final evaluation of LR, RF, SVM (with/without ANOVA) on the 165 test tumours, paired bootstrap | done (permutation test, McNemar to add) |
+| 6 | `BRCA_RNAseq_Stage6_Final_Compatible_RQ1_RQ2.ipynb` | Final evaluation of LR, RF, SVM (with/without ANOVA) on the 165 test tumours, paired bootstrap | done (tests in Stage 6b) |
 | RQ3 | `BRCA_RNAseq_RQ3_Clustering.ipynb` | Clustering of all 821 tumours (PCA, k-means, DBSCAN, silhouette, ARI, permutation test) | done |
+| 6b | `BRCA_RNAseq_Stage6b_Statistical_Tests.ipynb` | Permutation test (H1 vs. chance), McNemar tests with Bonferroni, ROC/PR per subtype; reproduces Stage 6 exactly | done |
 | 7 | `BRCA_RNAseq_Stage7_Interpretation.ipynb` | Interpretation: odds ratios, marker genes, RF importances, LumA vs. LumB (proliferation), unlabelled tumours | done |
 
 ## Repository structure

@@ -42,6 +42,7 @@ Stage 1 ✅ → Stage 2 ✅ → Stage 3 ✅ → Stage 4  ✅ Logistic regression
                                     → RQ2 add-on ✅ PAM50 notebook (CV; variants saved for an optional exploratory Stage 6 extra)
 RQ3 ✅ clustering (all 821 tumours, unsupervised)
 Stage 7 ✅ interpretation (marker genes, LumA vs. LumB, proliferation)
+Stage 6b ✅ statistical tests on the test results (permutation, McNemar, ROC/PR)
 ```
 
 | Stage | Notebook | Result | Status |
@@ -57,6 +58,7 @@ Stage 7 ✅ interpretation (marker genes, LumA vs. LumB, proliferation)
 | RQ2 add-on (PAM50) | `BRCA_RNAseq_RQ2_AddOn_PAM50` | ANOVA picks 35 of 44 PAM50 genes; without PAM50: LR −0.003, SVM −0.001, RF −0.021; only PAM50 (44 genes): 0.93–0.94; strong redundancy (see `RQ2_OVERVIEW.md`); six variants saved for Stage 6 | ✅ (7 Dec) |
 | RQ3 Clustering | `BRCA_RNAseq_RQ3_Clustering` | k-means (k = 4) vs. subtypes: ARI 0.391, permutation p = 0.001 → H3 supported; pure Basal cluster; LumA/LumB mixed | ✅ (8 Dec) |
 | 7 Interpretation | `BRCA_RNAseq_Stage7_Interpretation` | marker genes as expected; LumA vs. LumB = proliferation gradient (score AUC 0.92), misclassified tumours lie in the overlap; unlabelled tumours predicted (exploratory) | ✅ (8 Dec) |
+| 6b Statistical tests | `BRCA_RNAseq_Stage6b_Statistical_Tests` | reproduces Stage 6 exactly; H1 permutation p = 0.005; McNemar: no significant differences between models or with/without ANOVA; ROC/PR per subtype | ✅ (8 Dec) |
 
 Helper: `src/project_utils.py` + `src/verify_setup.py` ✅ (shared loading, CV folds, colours; checked against Stages 1–4b).
 
@@ -70,7 +72,7 @@ Helper: `src/project_utils.py` + `src/verify_setup.py` ✅ (shared loading, CV f
 | Random forest (ANOVA top 2000) | 0.871 | 89.1 % | 18 |
 | Linear SVM (all genes) | 0.866 | 88.5 % | 19 |
 
-H1 (LR ≥ 0.80): **0.906 ≥ 0.80**, supported (permutation test against chance still to add). Basal was classified perfectly by all models; LumB and Her2 are the hard classes. The differences between models are a few tumours (15 vs. 18 vs. 19 errors), so not evidence of a clear winner (McNemar test still to add).
+H1 (LR ≥ 0.80): **0.906 ≥ 0.80** and far above chance (**permutation test p = 0.005**; with shuffled labels at most 0.36) → **H1 supported**. Basal was classified perfectly by all models; LumB and Her2 are the hard classes. **McNemar** (Bonferroni α = 0.017): no pair of models differs significantly (all p ≥ 0.34), so there is no clear winner. ROC-AUC per subtype 0.94–1.00; Her2 average precision 0.948 vs. chance 0.079 (Stage 6b).
 
 **RQ2** (with − without ANOVA, test set):
 
@@ -80,7 +82,7 @@ H1 (LR ≥ 0.80): **0.906 ≥ 0.80**, supported (permutation test against chance
 | Random forest | 0.853 | 0.871 | +0.018 | −0.013 to +0.055 |
 | SVM | 0.866 | 0.873 | +0.007 | −0.028 to +0.048 |
 
-All intervals include 0: **ANOVA selection did not reliably improve prediction**, and for LR and SVM the direction differs from CV. Full explanation for the team: [`RQ2_OVERVIEW.md`](RQ2_OVERVIEW.md).
+All intervals include 0, and McNemar finds no significant change in errors (all p = 1.00): **ANOVA selection did not reliably improve prediction**, and for LR and SVM the direction differs from CV. Full explanation for the team: [`RQ2_OVERVIEW.md`](RQ2_OVERVIEW.md).
 
 ### RQ3 result (all 821 tumours, labels used only after clustering)
 
@@ -144,7 +146,6 @@ Same picture as RQ1: Basal is clearly distinct, LumA vs. LumB is the hard bounda
 
 | Package | Content | Priority |
 |---|---|---|
-| Stage 6 additions | analyses on the **existing** test predictions, no model changes: permutation test (H1 vs. chance), McNemar tests between models (with Bonferroni), optional ROC/PR curves | must (permutation), should (McNemar) |
 | Slides | figures ready in `results/figures/` (svm, pam50_addon, rq3, stage7); outline in `PROJECT_PLAN.md` | must |
 | RQ2 add-on in Stage 6 (optional) | load the six saved variants (`rq2_pam50_addon_output/`) and report their test scores as **exploratory** | could |
 | Stage 5b kNN | only if the group still wants the eager-vs-lazy comparison, see decision 1 | open |
