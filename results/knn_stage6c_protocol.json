@@ -1,0 +1,117 @@
+{
+  "stage": "Stage 6c: one test evaluation of the frozen kNN (Stage 5b)",
+  "tuning_on_test": false,
+  "knn_rq1": "kNN_anova",
+  "frozen_settings": {
+    "knn_full": {
+      "representation": "all genes",
+      "metric": "manhattan",
+      "weights": "uniform",
+      "K": 3,
+      "cv_macro_f1": 0.7158,
+      "cv_sd": 0.0603
+    },
+    "knn_anova": {
+      "representation": "ANOVA 500",
+      "metric": "manhattan",
+      "weights": "uniform",
+      "K": 5,
+      "cv_macro_f1": 0.8839,
+      "cv_sd": 0.023
+    },
+    "knn_pca": {
+      "representation": "PCA 20",
+      "metric": "euclidean",
+      "weights": "distance",
+      "K": 15,
+      "cv_macro_f1": 0.8143,
+      "cv_sd": 0.047
+    }
+  },
+  "rq1": [
+    {
+      "model": "LR_anova",
+      "CV macro-F1": 0.928,
+      "test macro-F1": 0.9058,
+      "test accuracy": 0.9091,
+      "errors (of 165)": 15,
+      "recall LumA": 0.894,
+      "recall LumB": 0.846,
+      "recall Basal": 1.0,
+      "recall Her2": 1.0
+    },
+    {
+      "model": "RF_anova",
+      "CV macro-F1": 0.918,
+      "test macro-F1": 0.8705,
+      "test accuracy": 0.8909,
+      "errors (of 165)": 18,
+      "recall LumA": 0.882,
+      "recall LumB": 0.923,
+      "recall Basal": 1.0,
+      "recall Her2": 0.615
+    },
+    {
+      "model": "SVM_full",
+      "CV macro-F1": 0.9,
+      "test macro-F1": 0.8658,
+      "test accuracy": 0.8848,
+      "errors (of 165)": 19,
+      "recall LumA": 0.882,
+      "recall LumB": 0.872,
+      "recall Basal": 1.0,
+      "recall Her2": 0.692
+    },
+    {
+      "model": "kNN_anova",
+      "CV macro-F1": 0.8839,
+      "test macro-F1": 0.8101,
+      "test accuracy": 0.8485,
+      "errors (of 165)": 25,
+      "recall LumA": 0.941,
+      "recall LumB": 0.641,
+      "recall Basal": 1.0,
+      "recall Her2": 0.538
+    }
+  ],
+  "mcnemar_vs_eager": [
+    {
+      "A": "LR_anova",
+      "B": "kNN_anova",
+      "A right, B wrong": 16,
+      "A wrong, B right": 6,
+      "exact p": 0.0525,
+      "significant (\u03b1=0.0167)": false
+    },
+    {
+      "A": "RF_anova",
+      "B": "kNN_anova",
+      "A right, B wrong": 12,
+      "A wrong, B right": 5,
+      "exact p": 0.1435,
+      "significant (\u03b1=0.0167)": false
+    },
+    {
+      "A": "SVM_full",
+      "B": "kNN_anova",
+      "A right, B wrong": 13,
+      "A wrong, B right": 7,
+      "exact p": 0.2632,
+      "significant (\u03b1=0.0167)": false
+    }
+  ],
+  "rq2_knn": {
+    "test_all_genes": 0.708,
+    "test_anova": 0.8101,
+    "difference": 0.1021,
+    "bootstrap_95": [
+      0.0263,
+      0.1868
+    ],
+    "mcnemar": [
+      14,
+      6,
+      0.1153
+    ]
+  }
+}
